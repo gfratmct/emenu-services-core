@@ -31,9 +31,9 @@ class UserController {
   createUser(req, res, next) {
     let sess = req.session;
 
-    if ( !sess.isAdmin ) {
-      return res.status(401).json({ ok: false, msg: 'Error 401: Unauthorized'});
-    }
+    // if ( !sess._id || !sess.isAdmin ) {
+    //   return res.status(401).json({ ok: false, msg: 'Error 401: Unauthorized'});
+    // }
 
     let token = randomValueHex(20);
 
