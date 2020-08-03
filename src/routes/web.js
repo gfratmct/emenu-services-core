@@ -24,8 +24,8 @@ router.get('/', (req, res, next) => {
 });
 
 router.get('/new-user', csrfProtection, (req, res, next) => {
-  // if ( !req.session._id || !req.session.isAdmin )
-    // return res.redirect('/login');
+  if ( !req.session._id || !req.session.isAdmin )
+    return res.redirect('/login');
 
   res.render('newuser', { csrf: req.csrfToken(), namePage: 'New User Page' });
 
