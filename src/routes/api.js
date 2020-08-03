@@ -24,7 +24,7 @@ router.post('/informations/edit', cors(), info.edit);
 const { UserController } = require('../controllers/users-controller');
 const user = new UserController();
 
-router.post('/user/create', csrfProtection, user.createUser);
+// router.post('/user/create', csrfProtection, user.createUser);
 router.post('/user/login', csrfProtection, user.login);
 router.get('/user/logout', user.logout);
 

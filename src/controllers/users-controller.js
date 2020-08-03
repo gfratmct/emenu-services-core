@@ -28,44 +28,51 @@ class UserController {
     });
   }
 
-  createUser(req, res, next) {
-    let sess = req.session;
+  // createUser(req, res, next) {
+  //   let sess = req.session;
 
-    if ( !sess._id || !sess.isAdmin ) {
-      return res.status(401).json({ ok: false, msg: 'Error 401: Unauthorized'});
-    }
+  //   if ( !sess._id || !sess.isAdmin ) {
+  //     return res.status(401).json({ ok: false, msg: 'Error 401: Unauthorized'});
+  //   }
 
-    let token = randomValueHex(20);
+    // check if email exist
+  //   conn.query('SELECT * FROM users WHERE email = ?', [req.body.email], (error, result) => {
+  //     if ( error ) throw error;
+  //     console.log(result.length)
 
-    conn.query("INSERT INTO users VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
-      req.body.name,
-      req.body.surname,
-      req.body.email,
-      md5(saltPassword+req.body.password),
-      token,
-      req.body.last_payment,
-      0,
-      new Date().toISOString().slice(0,10) + ' ' + new Date().getHours().toString()+':'+new Date().getMinutes().toString()+':'+new Date().getSeconds().toString(),
-      new Date().toISOString().slice(0,10) + ' ' + new Date().getHours().toString()+':'+new Date().getMinutes().toString()+':'+new Date().getSeconds().toString()
-    ], function(error, result) {
-      if (error) throw error;
+  //     if ( result.length >= 1 ) return res.json({ ok: false, msg: 'Email già esistente.' });
 
-      return res.json({ ok: false, msg: 'Utente non creato.' });
-    });
+  //     let token = randomValueHex(20);
+  //     console.log(token);
+  
+  //     conn.query("INSERT INTO users VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
+  //       req.body.name,
+  //       req.body.surname,
+  //       req.body.email,
+  //       md5(saltPassword+req.body.password),
+  //       token,
+  //       req.body.last_payment,
+  //       0,
+  //       new Date().toISOString().slice(0,10) + ' ' + new Date().getHours().toString()+':'+new Date().getMinutes().toString()+':'+new Date().getSeconds().toString(),
+  //       new Date().toISOString().slice(0,10) + ' ' + new Date().getHours().toString()+':'+new Date().getMinutes().toString()+':'+new Date().getSeconds().toString()
+  //     ], function(error, result) {
+  //       if (error) throw error;
+  //       if ( !result ) return res.json({ ok: false, msg: 'Errore nella creazione dell\'utente.' });
+  
+  //       conn.query("INSERT INTO informations VALUES (NULL, ?, ?, ?, ?)", [
+  //         token,
+  //         0,
+  //         0,
+  //         0
+  //       ], function(error, result) {
+  //         if (error) throw error;
+  //         if ( !result ) return res.json({ ok: false, msg: 'Errore nella creazione informazioni ristorante.' });
 
-    conn.query("INSERT INTO informations VALUES (NULL, ?, ?, ?, ?)", [
-      token,
-      0,
-      0,
-      0
-    ], function(error, result) {
-      if (error) throw error;
-
-      return res.json({ ok: false, msg: 'Informations non create.' });
-    });
-
-    if ( result ) return res.json({ ok: true, msg: 'Utente e informations creati!' });
-  }
+  //         return res.json({ ok: true, msg: 'Utente creato con successo.' });
+  //       });
+  //     });
+  //   });
+  // }
 
   login(req, res, next) {
     let sess = req.session;
