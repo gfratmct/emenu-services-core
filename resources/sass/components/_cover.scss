@@ -1,0 +1,42 @@
+.cover {
+  background-image: url('https://www.lecapannine.com/img/gallery/img7.jpg');
+  background-position: center center;
+  background-size: cover;
+  background-attachment: fixed;
+  width: 100%;
+
+  .cover-caption {
+    
+    .cover-copy {
+      padding: 250px 0;
+      background: #0d1b2366;
+      text-align: center;
+
+      h1 {
+        font-size: 36px;
+        color: #fff;
+      }
+
+      p {
+        font-size: 28px;
+        color: #ddd;
+      }
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .cover {
+    .cover-caption {
+      padding: 150px 0;
+      .cover-copy {
+        h1 {
+          font-size: 22px;
+        }
+        p {
+          font-size: 18px;
+        }
+      }
+    }
+  }
+}

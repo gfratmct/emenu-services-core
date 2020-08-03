@@ -1,0 +1,93 @@
+@import url('https://fonts.googleapis.com/css?family=Source+Sans+Pro&display=swap');
+
+* {
+  font-family: 'Source Sans Pro', sans-serif;
+}
+
+body {
+  background: #fff;
+}
+
+.main {
+  margin-top: 75px;
+  margin-left: 250px;
+  transition: all .5s ease;
+}
+
+label {
+  font-weight: bold;
+  margin-top:10px;
+}
+
+.main-full {
+  margin-left: 0!important;
+}
+
+@import 'components/navbar';
+@import 'components/cover';
+@import 'components/buttons';
+@import 'components/card';
+@import 'components/formatting';
+@import 'components/sections-home';
+
+// Footer 
+.section-footer {
+  margin-top: 100px;
+  background: #0d1b23;
+  .footer {
+    .footer-copy {
+      padding: 50px;
+
+      h2 {
+        font-size: 26px;
+        font-weight: bold;
+        color: #fff;
+      }
+
+      p {
+        font-size: 16px;
+        color: #eee;
+      }
+
+      h4 {
+        font-size: 20px;
+        font-weight: bold;
+        color: #ddd;
+      }
+
+      a {
+        color: #aaa;
+        transition: all 0.5s linear;
+        &:hover {
+          color: #fff;
+          text-decoration: none;
+        }
+      }
+
+      .list-info {
+        padding-left: 15px;
+
+        .item {
+          p {
+            margin-bottom:5px;
+          }
+          display: block;
+        }
+      }
+    }
+  }
+}
+
+.clearfix:after {
+  visibility: hidden;
+  display: block;
+  font-size: 0;
+  content: " ";
+  clear: both;
+  height: 0;
+}
+.clearfix { display: inline-block; }
+/* start commented backslash hack \*/
+* html .clearfix { height: 1%; }
+.clearfix { display: block; }
+/* close commented backslash hack */

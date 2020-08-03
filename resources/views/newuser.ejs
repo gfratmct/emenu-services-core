@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <title><%= namePage %> | Creazione Siti Web e E-Commerce Catania e dintorni</title>
+
+  <% include components/head %> 
+</head>
+<body>
+  <form action="/api/user/create" method="POST" class="container">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+    <label for="name">Name:</label>
+    <input type="text" name="name" id="name" class="form-control" />
+
+    <label for="surname">Surname:</label>
+    <input type="text" name="surname" id="surname" class="form-control" />
+    
+    <label for="email">Email:</label>
+    <input type="text" name="email" id="email" class="form-control" />
+    
+    <label for="password">Password:</label>
+    <input type="text" name="password" id="password" class="form-control" />
+
+    <label for="conf_password">Confirm Password:</label>
+    <input type="text" name="conf_password" id="conf_password" class="form-control" />
+
+    <input type="submit" class="btn btn-primary btn-block" value="Confirm" />
+  </form>
+
+  <% include components/footer %>
+</body>
+</html>
