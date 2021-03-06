@@ -3,6 +3,8 @@ let router = express.Router();
 
 var csrf = require('csurf');
 var cors = require('cors');
+var rateLimit = require('express-rate-limit');
+
 var errorMiddleware = require('../middleware/errors');
 
 router.use((req, res, next) => {
@@ -15,6 +17,9 @@ router.use((req, res, next) => {
 // setup route middlewares
 var csrfProtection = csrf({ cookie: true });
 
+// rate limit middleware
+
+
 // informations frontend and backend
 const { InformationsController } = require('../controllers/informations-controller');
 const info = new InformationsController();
@@ -24,8 +29,19 @@ router.post('/informations/edit', cors(), errorMiddleware(info.edit));
 const { UserController } = require('../controllers/users-controller');
 const user = new UserController();
 
+const limitLoginLogin = rateLimit({
+	windowMs: 60 * 1000, // 1 hour
+	max: 5,
+	message: {
+		status: 429,
+		limiter: true,
+		type: "error",
+		message: "Too many login requests, please try again in an hour"
+	}
+}); 
+
 // router.post('/user/create', csrfProtection, user.createUser);
-router.post('/user/login', csrfProtection, errorMiddleware(user.login));
+router.post('/user/login', csrfProtection, limitLoginLogin, errorMiddleware(user.login));
 router.get('/user/logout', errorMiddleware(user.logout));
 
 // products
@@ -55,9 +71,21 @@ router.get('/notes/remove/:id', cors(), errorMiddleware(notes.remove));
 // // orders
 const { OrdersController } = require('../controllers/orders-controller');
 const order = new OrdersController();
+
+const limitAddOrder = rateLimit({
+	windowMs: 30 * 1000, // 1 hour
+	max: 5,
+	message: {
+		status: 429,
+		limiter: true,
+		type: "error",
+		message: "Too many order requests, please try again in an 30 mins"
+	}
+});
+
 router.get('/orders', cors(), errorMiddleware(order.get));
 router.get('/orders/checked', cors(), errorMiddleware(order.checked));
-router.post('/orders/add', cors(), errorMiddleware(order.add));
+router.post('/orders/add', cors(), limitAddOrder, errorMiddleware(order.add));
 router.get('/orders/by/:id', cors(), errorMiddleware(order.getId));
 router.get('/orders/check/:id', cors(), errorMiddleware(order.check));
 router.get('/orders/delete/:id', cors(), errorMiddleware(order.delete));
