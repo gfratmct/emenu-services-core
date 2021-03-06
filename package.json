@@ -41,7 +41,6 @@
     "express-session": "^1.17.0",
     "fetch-node": "^0.0.1",
     "global": "^4.4.0",
-    "html-pdf": "^2.2.0",
     "http-errors": "^1.7.3",
     "lodash": "^4.17.13",
     "md5": "^2.2.1",
