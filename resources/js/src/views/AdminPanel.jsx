@@ -36,7 +36,7 @@ export default class AdminPanel extends React.Component {
     })
       .then(res => {
         this.setState({ id: res.data[0].id });
-        this.setState({ risto: res.data[0].statusRistorante });
+        this.setState({ risto: res.data[0].statusRestaurant });
         this.setState({ bar: res.data[0].statusBar });
         this.setState({ order: res.data[0].statusOrder });
       })
@@ -53,7 +53,7 @@ export default class AdminPanel extends React.Component {
               <div key={index} className="col-md-3" style={{ marginTop: 10 }}>
                 <div className="card-category">
                   <p>{ item.name }</p>
-                  <a href={ '/api/notes/remove/'+item.id }>
+                  <a href={ '/api/notes/remove/'+item._id }>
                     <i className="fas fa-times"></i>
                   </a>
                 </div>
@@ -124,7 +124,7 @@ export default class AdminPanel extends React.Component {
               </div>
 
               <div className="col-md-4">
-                <a href="/categories" style={{ textDecoration: 'none' }}>
+                <a href="/categorie" style={{ textDecoration: 'none' }}>
                   <div className="card-evidence categories-card">
                     <h1>Categorie</h1>
                   </div>

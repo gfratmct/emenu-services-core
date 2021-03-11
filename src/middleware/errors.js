@@ -7,6 +7,7 @@ const errorMiddleware = (fn) => {
       const response = {
         code: 'unknown_error',
         description: 'Internal server error',
+        ok: false,
         error: error
 			};
 			

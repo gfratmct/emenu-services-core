@@ -1,13 +1,7 @@
-const mysql = require('mysql');
-const { database, token } = require('../config/config');
-
-const conn = mysql.createConnection({
-  host: database.host,
-  user: database.user,
-  password: database.password,
-  database: database.db,
-  socketPath: database.socket
-});
+const express = require("express")
+const ProductColl = require('../models/product');
+const validation = require('../utils/validation');
+const schemes = require('../utils/schemes');
 
 class ProductsController {
   constructor () {
@@ -19,101 +13,72 @@ class ProductsController {
     this.edit = this.edit.bind(this);
   }
 
-  get(req, res, next) {
-    if ( req.headers.apitoken == undefined && !req.session._id ) return res.json({ error: 'Token not found', ok: false });
-
+  /**
+   * Get all products by restaurant token
+   * @param {express.Request} req 
+   * @param {express.Response} res 
+   * @param {express.NextFunction} next 
+   */
+  async get(req, res, next) {
     let token = req.headers.apitoken;
     if( req.session._id ) token = req.session.token;
 
-    // queries
-    let sql = '';
-    // TODO: Fix SQL Injection fall
-    if ( req.query.cons != null && req.query.cons != '' ) sql = "SELECT * FROM products WHERE cons=1 AND token = \""+token+"\"";
-    else sql = "SELECT * FROM products WHERE token = \""+token+"\"";
+    let result = await ProductColl.find({ token: token });
+    if ( req.query.cons != null && req.query.cons != '' ) {
+      result = await ProductColl.find({ cons: true, token: token });
+    }
 
-    conn.query(sql, function(error, result) {
-      if (error) throw error;
-      return res.json(result);
-    });
+    res.status(200).send(result);
   }
 
-  getByCat(req, res, next) {
-    if ( req.headers.apitoken == undefined && !req.session._id ) return res.json({ error: 'Token not found', ok: false });
-
+  async getByCat(req, res, next) {
     let token = req.headers.apitoken;
     if( req.session._id ) token = req.session.token;
 
-    conn.query("SELECT * FROM products WHERE category LIKE ? AND token = ?", [ req.query.cat, token ], function(error, result) {
-      if (error) throw error;
-      return res.json(result);
-    });
+    const result = await ProductColl.find({ categoryId: req.query.cat, token: token });
+    res.status(200).send(result);
   }
 
-  getById(req, res, next) {
-    if ( !req.session._id ) return res.redirect('/login');
-
-    conn.query("SELECT * FROM products WHERE id = ? AND token = ?", [ req.params.id, req.session.token ], function(error, result) {
-      if (error) throw error;
-      return res.json(result);
-    });
+  async getById(req, res, next) {
+    const result = await ProductColl.find({ _id: req.params.id, token: req.session.token });
+    res.status(200).send(result);
   }
 
-  remove(req, res, next) {
-    if ( !req.session._id ) return res.redirect('/login');
+  async remove(req, res, next) {
+    const result = await ProductColl.findOne({ _id: req.params.id, token: req.session.token });
 
-    conn.query("DELETE FROM products WHERE id = ? AND token = ", [ req.params.id, req.session.token ], function(error, result) {
-      if (error) throw error;
-      return res.redirect('/products');
-    });
+    await result.delete();
+    res.redirect('/products');
   }
 
-  add(req, res) {
-    if ( !req.session._id ) return res.redirect('/login');
-    console.log(req.body.aggiunte);
+  async add(req, res) {
+    await validation.validateParams(schemes.product, { ...req.body });
 
-    let aggiunte = JSON.stringify(req.body.aggiunte);
-
-    conn.query("INSERT INTO products values(NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [ 
-      req.session.token,
-      req.body.name,
-      req.body.info,
-      req.body.price,
-      req.body.cat,
-      req.body.cons == 'on' ? 1 : 0,
-      aggiunte.split(),
-      new Date().toISOString().slice(0,10),
-      new Date().toISOString().slice(0,10)
-    ], function(error, result) {
-      if (error) throw error;
-      if ( result ) {
-        return res.json({ ok: true });
-      }
-      return res.json({ ok: false });
+    const product = new ProductColl({
+      token: req.session.token,
+      ...req.body
     });
+
+    try {
+      await product.save();
+    } catch (err) {
+      res.status(400).send({ ok: false });
+    }
+    
+    res.status(201).send({ ok: true });
   }
 
-  edit(req, res, next) {
-    if ( !req.session._id ) return res.redirect('/login');
+  async edit(req, res, next) {
+    await validation.validateParams(schemes.product, { ...req.body });
 
-    let aggiunte = JSON.stringify(req.body.aggiunte);
-
-    conn.query("UPDATE products SET name = ?, price = ?, description = ?, cons = ?, category = ?, aggiunte = ?, updated_at = ? WHERE id = ? AND token = ?", [ 
-      req.body.name,
-      req.body.price,
-      req.body.description,
-      req.body.cons ? 1 : 0,
-      req.body.category,
-      aggiunte.split(),
-      new Date().toISOString().slice(0,10),
-      req.params.id,
-      req.session.token,
-    ], function(error, result) {
-      if (error) throw error;
-      if ( result ) {
-        return res.json({ ok: true });
-      }
-      return res.json({ ok: false });
-    });
+    try {
+      const result = await ProductColl.update({ _id: id, token: req.session.token }, { $set: { ...req.body } }, { runValidators: true });
+      assertExposable(!(result.n < 1 || result.n > 2), 'customer_not_found');
+    } catch (err) {
+      res.status(400).send({ ok: false });
+    }
+    
+    res.status(200).send({ ok: true });
   }
 }
 

@@ -1,15 +1,10 @@
 const md5 = require('md5');
-const mysql = require('mysql');
-const { database, token, saltPassword } = require('../config/config');
+const UserColl = require('../models/user');
+const { saltPassword } = require('../config/config')
 const { randomValueHex } = require('../config/functions');
-
-const conn = mysql.createConnection({
-  host: database.host,
-  user: database.user,
-  password: database.password,
-  database: database.db,
-  socketPath: database.socket
-});
+const validation = require('../utils/validation');
+const schemes = require('../utils/schemes');
+const moment = require('moment');
 
 class UserController {
   constructor () {
@@ -17,84 +12,48 @@ class UserController {
     this.logout = this.logout.bind(this);
   }
 
-  auth(email, password, callback) {
-    conn.query("SELECT * FROM users WHERE email = ? AND password = ? LIMIT 1", [
-      email,
-      password
-    ], function(error, result) {
-      if (error) throw error;
-
-      return callback(result);
-    });
+  async auth(email, password) {
+    const result = await UserColl.findOne({ email, password });
+    return result;
   }
 
-  // createUser(req, res, next) {
-  //   let sess = req.session;
+  async createUser(req, res, next) {
+    await validation.validateParams(schemes.user, { ...req.body });
 
-  //   if ( !sess._id || !sess.isAdmin ) {
-  //     return res.status(401).json({ ok: false, msg: 'Error 401: Unauthorized'});
-  //   }
+    let token = randomValueHex(20);
 
-    // check if email exist
-  //   conn.query('SELECT * FROM users WHERE email = ?', [req.body.email], (error, result) => {
-  //     if ( error ) throw error;
-  //     console.log(result.length)
+    const user = new UserColl({
+      ...req.body, token, lastPayment: moment()
+    })
 
-  //     if ( result.length >= 1 ) return res.json({ ok: false, msg: 'Email già esistente.' });
+    try {
+      await user.save();
+    } catch (err) {
+       res.status(400).send({ ok: false, msg: 'Errore nella creazione informazioni ristorante.' });
+    }
 
-  //     let token = randomValueHex(20);
-  //     console.log(token);
-  
-  //     conn.query("INSERT INTO users VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
-  //       req.body.name,
-  //       req.body.surname,
-  //       req.body.email,
-  //       md5(saltPassword+req.body.password),
-  //       token,
-  //       req.body.last_payment,
-  //       0,
-  //       new Date().toISOString().slice(0,10) + ' ' + new Date().getHours().toString()+':'+new Date().getMinutes().toString()+':'+new Date().getSeconds().toString(),
-  //       new Date().toISOString().slice(0,10) + ' ' + new Date().getHours().toString()+':'+new Date().getMinutes().toString()+':'+new Date().getSeconds().toString()
-  //     ], function(error, result) {
-  //       if (error) throw error;
-  //       if ( !result ) return res.json({ ok: false, msg: 'Errore nella creazione dell\'utente.' });
-  
-  //       conn.query("INSERT INTO informations VALUES (NULL, ?, ?, ?, ?)", [
-  //         token,
-  //         0,
-  //         0,
-  //         0
-  //       ], function(error, result) {
-  //         if (error) throw error;
-  //         if ( !result ) return res.json({ ok: false, msg: 'Errore nella creazione informazioni ristorante.' });
+    res.status(201).send({ ok: true, msg: 'Utente creato con successo.' });
+  }
 
-  //         return res.json({ ok: true, msg: 'Utente creato con successo.' });
-  //       });
-  //     });
-  //   });
-  // }
-
-  login(req, res, next) {
+  async login(req, res, next) {
     let sess = req.session;
 
     let email = req.body.email;
-    let password = saltPassword+req.body.password;
+    let password = md5(`${saltPassword+req.body.password}`);
 
-    this.auth(email, md5(password), (result) => {
-      if ( result.length == 0 || result.length > 1 ) return res.json({ ok: false, data: [] });
+    const result = await this.auth(email, password);
 
-      // setting session vars
-      sess._id = result[0].id;
-      sess.userLogged = true;
-      sess.email = result[0].email;
-      sess.token = result[0].token;
-      sess.isAdmin = result[0].is_admin == 1;
+    // setting session vars
+    sess._id = result._id;
+    sess.userLogged = true;
+    sess.email = result.email;
+    sess.token = result.token;
+    sess.isAdmin = result.isAdmin;
 
-      return res.json({ ok: true, data: result });
-    });
+    return res.json({ ok: true, data: result });
   }
 
-  logout(req, res) {
+  async logout(req, res) {
     let sess = req.session;
     if (!sess.userLogged) return res.redirect('/');
 

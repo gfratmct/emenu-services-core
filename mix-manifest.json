@@ -1,4 +1,15 @@
 {
     "/public/js/index.js": "/public/js/index.js",
-    "/public/css/app.css": "/public/css/app.css"
+    "/public/css/app.css": "/public/css/app.css",
+    "/public/img/bikeshop.jpeg": "/public/img/bikeshop.jpeg",
+    "/public/img/computer.png": "/public/img/computer.png",
+    "/public/img/cortez.jpg": "/public/img/cortez.jpg",
+    "/public/img/cover.jpeg": "/public/img/cover.jpeg",
+    "/public/img/ifb.jpg": "/public/img/ifb.jpg",
+    "/public/img/internet.png": "/public/img/internet.png",
+    "/public/img/problem-solving.png": "/public/img/problem-solving.png",
+    "/public/img/supermarket.png": "/public/img/supermarket.png",
+    "/public/img/vanilla-space.jpeg": "/public/img/vanilla-space.jpeg",
+    "/public/img/whitesmile.jpeg": "/public/img/whitesmile.jpeg",
+    "/public/img/wordpress.png": "/public/img/wordpress.png"
 }
