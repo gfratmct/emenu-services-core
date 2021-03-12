@@ -1,4 +1,6 @@
 const express = require("express")
+const mongoose = require('mongoose');
+
 const ProductColl = require('../models/product');
 const validation = require('../utils/validation');
 const schemes = require('../utils/schemes');
@@ -23,9 +25,29 @@ class ProductsController {
     let token = req.headers.apitoken;
     if( req.session._id ) token = req.session.token;
 
-    let result = await ProductColl.find({ token: token });
+    let result = await ProductColl.aggregate([
+      { $match: { token: token } },
+      {
+        $lookup: {
+          from: 'categories',
+          localField: 'categoryId',
+          foreignField: '_id',
+          as: 'categoryinfo'
+        }
+      }
+    ]);
     if ( req.query.cons != null && req.query.cons != '' ) {
-      result = await ProductColl.find({ cons: true, token: token });
+      result = await ProductColl.aggregate([
+        { $match: { token: token, cons: true } },
+        {
+          $lookup: {
+            from: 'categories',
+            localField: 'categoryId',
+            foreignField: '_id',
+            as: 'categoryinfo'
+          }
+        }
+      ]);
     }
 
     res.status(200).send(result);
@@ -35,12 +57,32 @@ class ProductsController {
     let token = req.headers.apitoken;
     if( req.session._id ) token = req.session.token;
 
-    const result = await ProductColl.find({ categoryId: req.query.cat, token: token });
+    const result = await ProductColl.aggregate([
+      { $match: { categoryId: req.query.cat, token: token } },
+      {
+        $lookup: {
+          from: 'categories',
+          localField: 'categoryId',
+          foreignField: '_id',
+          as: 'categoryinfo'
+        }
+      }
+    ]);
     res.status(200).send(result);
   }
 
   async getById(req, res, next) {
-    const result = await ProductColl.find({ _id: req.params.id, token: req.session.token });
+    const result = await ProductColl.aggregate([
+      { $match: { _id: mongoose.Types.ObjectId(req.params.id), token: req.session.token } },
+      {
+        $lookup: {
+          from: 'categories',
+          localField: 'categoryId',
+          foreignField: '_id',
+          as: 'categoryinfo'
+        }
+      }
+    ]);
     res.status(200).send(result);
   }
 
@@ -71,11 +113,18 @@ class ProductsController {
   async edit(req, res, next) {
     await validation.validateParams(schemes.product, { ...req.body });
 
+    const result = await ProductColl.findOne({ _id: req.params.id, token: req.session.token });
+
+    result.name = req.body.name;
+    result.description = req.body.description;
+    result.others = req.body.others;
+    result.price = req.body.price;
+    result.cons = req.body.cons;
+
     try {
-      const result = await ProductColl.update({ _id: id, token: req.session.token }, { $set: { ...req.body } }, { runValidators: true });
-      assertExposable(!(result.n < 1 || result.n > 2), 'customer_not_found');
+      await result.save();
     } catch (err) {
-      res.status(400).send({ ok: false });
+      res.status(400).send({ ok: false, err });
     }
     
     res.status(200).send({ ok: true });

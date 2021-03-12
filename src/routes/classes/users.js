@@ -7,7 +7,7 @@ const csrfProtection = csrf({ cookie: true });
 
 const { authMiddleware } = require('../../middleware/auth');
 
-const authed = authMiddleware.authAssert({ checkIdAssigned: false, admin: false });
+const authed = authMiddleware.authAssert({ checkIdAssigned: true, admin: true });
 
 const { UserController } = require('../../controllers/users-controller');
 const user = new UserController();

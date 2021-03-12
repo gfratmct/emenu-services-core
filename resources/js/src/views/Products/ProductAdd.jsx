@@ -8,14 +8,14 @@ export default class ProductAdd extends React.Component {
     this.state = {
       error: '',
       name: '',
-      info: '',
+      description: '',
       price: '',
-      cat: '',
-      cons: '',
+      categoryId: '',
+      cons: false,
       a_name: '',
       a_price: '',
       a_max: '',
-      aggiunte: [],
+      others: [],
       categories: [],
       _csrf: $('meta[name="csrf"]').attr('content')
     };
@@ -27,17 +27,15 @@ export default class ProductAdd extends React.Component {
     this.handleAddAggiunta = this.handleAddAggiunta.bind(this);
   }
 
-  componentWillMount() {
-    axios.get('/api/categories')
-      .then(res => {
-        let categories = res.data.map((item, index) => {
-          return (
-            <option key={index} value={item.name}>{item.name}</option>
-          );
-        });
-        this.setState({ categories: categories });
-      })
-      .catch(err => console.log(err));
+  async componentWillMount() {
+    const { data } = await axios.get('/api/categories');
+
+    let categories = data.map((item, index) => {
+      return (
+        <option key={index} value={item._id}>{item.name}</option>
+      );
+    });
+    this.setState({ categories: categories });
   }
 
   /**
@@ -49,21 +47,27 @@ export default class ProductAdd extends React.Component {
    * 
    * @param {Event} e 
    */
-  handleCreate(e) {
+  async handleCreate(e) {
     e.preventDefault();
-    axios.post("/api/products/add", this.state, {
+
+    const { data } = await axios.post("/api/products/add", {
+      name: this.state.name,
+      description: this.state.description,
+      price: this.state.price,
+      categoryId: this.state.categoryId,
+      cons: this.state.cons,
+      others: this.state.others
+    }, {
       headers: {
         'CSRF-Token': this.state._csrf
       }
-    })
-      .then(res => {
-        if ( res.data.ok ) {
-          return window.location.href = '/products';
-        }
+    });
 
-        return this.setState({ error: res.data.msg });
-      })
-      .catch(err => console.log(err));
+    if (data.ok) {
+      return window.location.href = '/products';
+    }
+
+    return this.setState({ error: data.msg });
   }
 
   /**
@@ -75,78 +79,86 @@ export default class ProductAdd extends React.Component {
    * @param {Event} e 
    */
   handleOnChange(e) {
+    if (e.target.name == 'cons') {
+      this.setState({ cons: !this.state.cons });
+      return;
+    }
+
     this.setState({ [e.target.name]: e.target.value });
+    return;
   }
 
   handleAddAggiunta() {
-    let data = this.state.aggiunte;
+    let data = this.state.others;
+
     data.push({
       name: this.state.a_name,
       price: isNaN(parseFloat(this.state.a_price)) ? 0 : this.state.a_price,
       max: isNaN(parseInt(this.state.a_max)) ? 0 : this.state.a_max,
     });
+
     this.setState({
       a_name: '',
       a_price: '',
       a_max: '',
-      aggiunte: data
+      others: data
     });
   }
 
   handleRemoveAggiunta(e) {
-    let data = this.state.aggiunte;
+    let data = this.state.others;
 
-    data.splice(e.target.dataset.index ,1);
+    data.splice(e.target.dataset.index, 1);
 
     this.setState({
-      aggiunte: data
+      others: data
     });
   }
 
   render() {
     return (
       <div className="container mt-5">
-        <form onSubmit={ this.handleCreate }>
+        <form onSubmit={this.handleCreate}>
           <div className="row">
             <div className="col-md-6">
               <label htmlFor="name-product">Nome Prodotto</label>
-              <input className="form-control" type="text" name="name" id="name-product" onChange={ this.handleOnChange }/>
+              <input className="form-control" type="text" name="name" id="name-product" onChange={this.handleOnChange} />
 
               <label htmlFor="price-product">Prezzo Prodotto</label>
-              <input className="form-control" step="0.01" type="number" name="price" id="price-product" onChange={ this.handleOnChange }/>
+              <input className="form-control" step="0.01" type="number" name="price" id="price-product" onChange={this.handleOnChange} />
             </div>
             <div className="col-md-6">
               <label htmlFor="info-product">Info Prodotto</label>
-              <input className="form-control" type="text" name="info" id="info-product" onChange={ this.handleOnChange }/>
+              <input className="form-control" type="text" name="description" id="info-product" onChange={this.handleOnChange} />
 
               <label htmlFor="cat-product">Categoria Prodotto</label>
-              <select className="form-control" name="cat" id="cat-product" onChange={ this.handleOnChange }>
+              <select className="form-control" name="categoryId" id="cat-product" onChange={this.handleOnChange}>
                 <option value="">Seleziona una catagoria</option>
                 {this.state.categories}
               </select>
 
-              <label htmlFor="cons-product"><input type="checkbox" name="cons" id="cons-product" onChange={ this.handleOnChange } /> Consigliati</label>
+              <label htmlFor="cons-product"><input type="checkbox" name="cons" id="cons-product" onChange={this.handleOnChange} /> Consigliati</label>
 
               <input type="submit" value="Aggiungi" className="btn btn-success btn-block" />
             </div>
           </div>
 
         </form>
-        {/* Aggiunte */}
+        {/* aggiunte */}
         <div className="aggiunte-product mt-5" id="aggiunte-product">
           <h2>Aggiungi delle aggiunte extra nel tuo prodotto</h2>
           <div className="row">
             <div className="col-md-3">
-              <input type="text" className="form-control" name="a_name" value={this.state.a_name} placeholder="Nome aggiunta" onChange={ this.handleOnChange } />
+              <input type="text" className="form-control" name="a_name" value={this.state.a_name} placeholder="Nome aggiunta" onChange={this.handleOnChange} />
             </div>
             <div className="col-md-3">
-              <input type="number" step="0.01" className="form-control" name="a_price" value={this.state.a_price} placeholder="Prezzo aggiuntivo" onChange={ this.handleOnChange } />
+              <input type="number" step="0.01" className="form-control" name="a_price" value={this.state.a_price} placeholder="Prezzo aggiuntivo" onChange={this.handleOnChange} />
             </div>
             <div className="col-md-3">
-              <input type="number" step="1" className="form-control" name="a_max" value={this.state.a_max} placeholder="Massimo" onChange={ this.handleOnChange } />
+              <input type="number" step="1" className="form-control" name="a_max" value={this.state.a_max} placeholder="Massimo" onChange={this.handleOnChange} />
             </div>
             <div className="col-md-3">
-              <button type="button" className="h-100 btn btn-secondary btn-block" onClick={ this.handleAddAggiunta }>Aggiungi</button>
+              <button type="button" className="h-100 btn btn-secondary btn-block" onClick={this.handleAddAggiunta}>Aggiungi</button>
             </div>
           </div>
           <table className="table mt-3">
@@ -160,19 +172,19 @@ export default class ProductAdd extends React.Component {
             </thead>
             <tbody>
               {
-                this.state.aggiunte.map( (item, index) => {
+                this.state.others.map((item, index) => {
                   return (
                     <tr key={index}>
                       <td><button className="btn btn-danger" onClick={this.handleRemoveAggiunta} data-index={index}><i className="fas fa-trash"></i></button></td>
                       <td>{item.name}</td>
-                      <td style={{ textAlign: 'left'}}>€ {parseFloat(item.price).toFixed(2)}</td>
-                      <td style={{ textAlign: 'left'}}>{parseInt(item.max)}</td>
+                      <td style={{ textAlign: 'left' }}>€ {parseFloat(item.price).toFixed(2)}</td>
+                      <td style={{ textAlign: 'left' }}>{parseInt(item.max)}</td>
                     </tr>
                   );
                 })
               }
             </tbody>
-            
+
           </table>
         </div>
       </div>

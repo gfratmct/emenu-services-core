@@ -37,7 +37,7 @@ export default class ListOrders extends React.Component {
               <td>{item.tavolo}</td>
               <td>€ {parseFloat(item.tot).toFixed(2)}</td>
                 <td>{item.method}</td>
-              <td style={{ textAlign: 'right' }}><a href={'/order/'+item.id} className="btn btn-primary">Gurda</a></td>
+              <td style={{ textAlign: 'right' }}><a href={'/order/'+item._id} className="btn btn-primary">Gurda</a></td>
             </tr>
           )
         })
@@ -57,7 +57,7 @@ export default class ListOrders extends React.Component {
                 <td>{item.tavolo}</td>
                 <td>€ {parseFloat(item.tot).toFixed(2)}</td>
                 <td>{item.method}</td>
-                <td style={{ textAlign: 'right' }}><a href={'/order/'+item.id} className="btn btn-primary">Guarda</a></td>
+                <td style={{ textAlign: 'right' }}><a href={'/order/'+item._id} className="btn btn-primary">Guarda</a></td>
               </tr>
             )
           })

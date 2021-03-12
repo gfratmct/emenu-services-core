@@ -27,7 +27,7 @@ export default class CategoriesPanel extends React.Component {
             <div key={index} className="col-md-3" style={{ marginTop: 10 }}>
               <div className="card-category">
                 <p>{ item.name }</p>
-                <a href={ '/api/categories/remove/'+item.id }>
+                <a href={ '/api/categories/remove/'+item._id }>
                   <i className="fas fa-times"></i>
                 </a>
               </div>

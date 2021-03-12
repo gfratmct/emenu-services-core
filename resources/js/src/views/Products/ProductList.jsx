@@ -32,9 +32,9 @@ export default class ProductList extends React.Component {
             <tr key={item._id}>
               <td>{item.name}</td>
               <td>&euro; {parseFloat(item.price).toFixed(2)}</td>
-              <td>{item.category}</td>
+              <td>{item.categoryinfo[0].name}</td>
               <td>{item.cons == '1' ? 'SI' : 'NO'}</td>
-              <td style={{ textAlign: 'right' }}><a href={'/products/edit/'+item.id} className="btn btn-primary">Modifica</a><a style={{ marginLeft: 10 }} href={'/api/products/remove/'+item.id} className="btn btn-danger">Elimina</a></td>
+              <td style={{ textAlign: 'right' }}><a href={'/products/edit/'+item._id} className="btn btn-primary">Modifica</a><a style={{ marginLeft: 10 }} href={'/api/products/remove/'+item._id} className="btn btn-danger">Elimina</a></td>
             </tr>
           )
         })

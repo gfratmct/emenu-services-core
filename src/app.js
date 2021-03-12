@@ -22,8 +22,8 @@ app.use(cookieParser());
 require('dotenv').config();
 
 // connect to db
-console.log(config)
-const MONGO_URL = config.mongodb || 'mongodb://127.0.0.1:27017/ethos';
+const MONGO_URL = config.mongodb || 'mongodb://127.0.0.1:27017/dmbackend';
+console.log(MONGO_URL);
 
 mongoose.connect(MONGO_URL, {
   useNewUrlParser: true,
@@ -32,6 +32,7 @@ mongoose.connect(MONGO_URL, {
 });
 
 const db = mongoose.connection;
+
 
 // TODO RESTART SERVER ON ERROR?
 db.on('error', console.error.bind(console, 'connection error:'));

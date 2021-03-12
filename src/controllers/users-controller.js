@@ -1,5 +1,6 @@
 const md5 = require('md5');
 const UserColl = require('../models/user');
+const StatusColl = require('../models/status');
 const { saltPassword } = require('../config/config')
 const { randomValueHex } = require('../config/functions');
 const validation = require('../utils/validation');
@@ -26,8 +27,11 @@ class UserController {
       ...req.body, token, lastPayment: moment()
     })
 
+    const status = new StatusColl({ token, statusBar: false, statusOrder: false, statusRestaurant: false });
+
     try {
       await user.save();
+      await status.save();
     } catch (err) {
        res.status(400).send({ ok: false, msg: 'Errore nella creazione informazioni ristorante.' });
     }
