@@ -7,5 +7,5 @@ RUN npm install
 
 ADD . ./
 
-EXPOSE 4005
+EXPOSE 5000
 CMD [ "npm", "start" ]

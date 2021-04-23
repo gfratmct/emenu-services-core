@@ -53,6 +53,7 @@ class UserController {
     sess.email = result.email;
     sess.token = result.token;
     sess.isAdmin = result.isAdmin;
+    sess.isStaff = result.isStaff;
 
     return res.json({ ok: true, data: result });
   }
