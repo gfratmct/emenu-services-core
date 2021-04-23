@@ -58,7 +58,7 @@ class ProductsController {
     if( req.session._id ) token = req.session.token;
 
     const result = await ProductColl.aggregate([
-      { $match: { categoryId: req.query.cat, token: token } },
+      { $match: { categoryId: mongoose.Types.ObjectId(req.query.cat), token: token } },
       {
         $lookup: {
           from: 'categories',

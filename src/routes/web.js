@@ -17,6 +17,9 @@ var csrfProtection = csrf({ cookie: true })
 
 const PanelRoutes = {
   home: async (req, res, next) => {
+		if ( !req.session._id )
+      return res.redirect('/login'); 
+
     res.render('home', { csrf: '', namePage: 'Admin Page' });
   },
 
@@ -52,7 +55,7 @@ const PanelRoutes = {
   }
 }
 
-router.get('/', errorMiddleware(authed), errorMiddleware(PanelRoutes.home));
+router.get('/', errorMiddleware(PanelRoutes.home));
 router.get('/login', csrfProtection, errorMiddleware(PanelRoutes.login));
 router.get('/products', errorMiddleware(authed), errorMiddleware(PanelRoutes.products));
 router.get('/products/add', errorMiddleware(authed), errorMiddleware(PanelRoutes.productsAdd));

@@ -18,10 +18,10 @@ const schemes = {
   }),
 
   order: Joi.object({
-    productsIds: Joi.array().required(),
+    products: Joi.array().required(),
     method: Joi.string().required(), 
     nDesk: Joi.string().required(), 
-    price: Joi.number().required()
+    amount: Joi.number().required(),
   })
 }
 

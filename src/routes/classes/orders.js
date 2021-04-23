@@ -26,9 +26,12 @@ const limitAddOrder = rateLimit({
 
 router.get('/orders', cors(), errorMiddleware(authedAdmin), errorMiddleware(order.get));
 router.get('/orders/checked', cors(), errorMiddleware(authedAdmin), errorMiddleware(order.checked));
+router.get('/orders/doing', cors(), errorMiddleware(authedAdmin), errorMiddleware(order.doing));
 router.post('/orders/add', cors(), limitAddOrder, errorMiddleware(authedApi), errorMiddleware(order.add));
 router.get('/orders/by/:id', cors(), errorMiddleware(authedAdmin), errorMiddleware(order.getId));
 router.get('/orders/check/:id', cors(), errorMiddleware(authedAdmin), errorMiddleware(order.check));
+router.get('/orders/todo/:id', cors(), errorMiddleware(authedAdmin), errorMiddleware(order.checkTodo));
+router.get('/orders/doing/:id', cors(), errorMiddleware(authedAdmin), errorMiddleware(order.checkDoing));
 router.get('/orders/delete/:id', cors(), errorMiddleware(authedAdmin), errorMiddleware(order.delete));
 
 module.exports = router;
