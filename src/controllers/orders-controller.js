@@ -24,7 +24,19 @@ class OrdersController {
 			$lt: moment(req.query.date).set('hour', 23).set('minutes', 59).set('seconds', 59).toDate(),
 		};
 
-		const result = await OrderColl.find(params);
+		const result = await OrderColl.aggregate([
+			{
+				$match: params,
+			},
+			{
+				$lookup: {
+					from: 'tables',
+					localField: 'nDesk',
+					foreignField: '_id',
+					as: 'tableinfo'
+				}
+			}
+		]);
 		res.status(200).send(result);
 	}
 
@@ -36,7 +48,19 @@ class OrdersController {
 			$lt: moment(req.query.date).set('hour', 23).set('minutes', 59).set('seconds', 59).toDate(),
 		};
 
-		const result = await OrderColl.find(params);
+		const result = await OrderColl.aggregate([
+			{
+				$match: params,
+			},
+			{
+				$lookup: {
+					from: 'tables',
+					localField: 'nDesk',
+					foreignField: '_id',
+					as: 'tableinfo'
+				}
+			}
+		]);
 		res.status(200).send(result);
 	}
 
@@ -48,13 +72,37 @@ class OrdersController {
 			$lt: moment(req.query.date).set('hour', 23).set('minutes', 59).set('seconds', 59).toDate(),
 		};
 
-		const result = await OrderColl.find(params);
+		const result = await OrderColl.aggregate([
+			{
+				$match: params,
+			},
+			{
+				$lookup: {
+					from: 'tables',
+					localField: 'nDesk',
+					foreignField: '_id',
+					as: 'tableinfo'
+				}
+			}
+		]);
 		res.status(200).send(result);
 	}
 
 	async getId(req, res, next) {
-		const result = await OrderColl.findOne({ token: req.session.token, _id: req.params.id });
-		res.status(200).send(result);
+		const result = await OrderColl.aggregate([
+			{
+				$match: { token: req.session.token, _id: mongoose.Types.ObjectId(req.params.id) },
+			},
+			{
+				$lookup: {
+					from: 'tables',
+					localField: 'nDesk',
+					foreignField: '_id',
+					as: 'tableinfo'
+				}
+			}
+		]);
+		res.status(200).send(result[0]);
 	}
 
 	async canAddOrders(token) {
@@ -75,7 +123,6 @@ class OrdersController {
 		// check pass code
 		const tableFromDB = await TableColl.findOne({ token: token, _id: table, status: 1 });
 
-		console.log(tableFromDB);
 		if (!tableFromDB) {
 			return res.status(200).send({ ok: false, msg: 'Il tavolo che hai selezionato non esiste, se si tratta di un errore contattata un cameriere.' });
 		}
@@ -94,6 +141,10 @@ class OrdersController {
 
 		try {
 			await order.save();
+
+			// set status not available table
+			tableFromDB.status = 0;
+			await tableFromDB.save();
 		} catch (err) {
 			res.status(200).send({ ok: false, msg: 'Errore sconosciuto, riprovare dopo.' });
 		}
@@ -103,10 +154,14 @@ class OrdersController {
 
 	async check(req, res) {
 		const order = await OrderColl.findOne({ _id: req.params.id, token: req.session.token });
+		const table = await TableColl.findOne({ token: req.session.token, _id: order.nDesk });
+
 		order.status = 2;
+		table.status = 1;
 
 		try {
 			await order.save();
+			await table.save();
 		} catch (err) {
 			res.status(400).send({ ok: false });
 		}
@@ -116,10 +171,14 @@ class OrdersController {
 
 	async checkTodo(req, res) {
 		const order = await OrderColl.findOne({ _id: req.params.id, token: req.session.token });
+		const table = await TableColl.findOne({ token: req.session.token, _id: order.nDesk });
+
 		order.status = 0;
+		table.status = 0;
 
 		try {
 			await order.save();
+			await table.save();
 		} catch (err) {
 			res.status(400).send({ ok: false });
 		}
@@ -129,10 +188,14 @@ class OrdersController {
 
 	async checkDoing(req, res) {
 		const order = await OrderColl.findOne({ _id: req.params.id, token: req.session.token });
+		const table = await TableColl.findOne({ token: req.session.token, _id: order.nDesk });
+
 		order.status = 1;
+		table.status = 0;
 
 		try {
 			await order.save();
+			await table.save();
 		} catch (err) {
 			res.status(400).send({ ok: false });
 		}

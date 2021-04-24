@@ -5,7 +5,7 @@ const OrderScheme = new mongoose.Schema({
   products: { type: Array, required: true, ref: 'products' },
   method: { type: String, required: true },
   amount: { type: String, required: true },
-  nDesk: { type: String, required: true },
+  nDesk: { type: mongoose.Types.ObjectId, required: true, ref: 'tables' },
   status: { type: Number, required: true, default: 0 }
   // price: { type: Number, required: true },
   // cons: { type: Boolean, required: false, default: false },

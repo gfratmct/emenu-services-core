@@ -29,12 +29,12 @@ export default class ListOrders extends React.Component {
 	 * 
 	 * @param {Event} e 
 	 */
-	componentWillMount() {
-		this.loadAll(this.state.date)
+	async componentWillMount() {
+		await this.loadAll(this.state.date)
 	}
 
-	loadAll(date) {
-		axios.get("/api/orders", {
+	async loadAll(date) {
+		const orders = await axios.get("/api/orders", {
 			headers: {
 				'CSRF-Token': this.state._csrf
 			},
@@ -42,22 +42,19 @@ export default class ListOrders extends React.Component {
 				date
 			}
 		})
-			.then(res => {
-				let productList = res.data.map((item, index) => {
-					return (
-						<tr key={index}>
-							<td>{item.nDesk}</td>
-							<td>€ {parseFloat(item.amount).toFixed(2)}</td>
-							<td>{item.method}</td>
-							<td style={{ textAlign: 'right' }}><a href={'/order/' + item._id} className="btn btn-primary">Guarda</a></td>
-						</tr>
-					)
-				})
-				this.setState({ orders: productList });
-			})
-			.catch(err => console.log(err));
+		let ordersList = orders.data.map((item, index) => {
+			return (
+				<tr key={index}>
+					<td>{item.tableinfo[0].name}</td>
+					<td>€ {parseFloat(item.amount).toFixed(2)}</td>
+					<td>{item.method}</td>
+					<td style={{ textAlign: 'right' }}><a href={'/order/' + item._id} className="btn btn-primary">Guarda</a></td>
+				</tr>
+			)
+		})
+		this.setState({ orders: ordersList });
 
-		axios.get("/api/orders/checked", {
+		const ordersCheckedApi = await axios.get("/api/orders/checked", {
 			headers: {
 				'CSRF-Token': this.state._csrf
 			},
@@ -65,22 +62,19 @@ export default class ListOrders extends React.Component {
 				date
 			}
 		})
-			.then(res => {
-				let productList = res.data.map((item, index) => {
-					return (
-						<tr key={index}>
-							<td>{item.nDesk}</td>
-							<td>€ {parseFloat(item.amount).toFixed(2)}</td>
-							<td>{item.method}</td>
-							<td style={{ textAlign: 'right' }}><a href={'/order/' + item._id} className="btn btn-primary">Guarda</a></td>
-						</tr>
-					)
-				})
-				this.setState({ ordersChecked: productList });
-			})
-			.catch(err => console.log(err));
+		let ordersChecked = ordersCheckedApi.data.map((item, index) => {
+			return (
+				<tr key={index}>
+					<td>{item.tableinfo[0].name}</td>
+					<td>€ {parseFloat(item.amount).toFixed(2)}</td>
+					<td>{item.method}</td>
+					<td style={{ textAlign: 'right' }}><a href={'/order/' + item._id} className="btn btn-primary">Guarda</a></td>
+				</tr>
+			)
+		})
+		this.setState({ ordersChecked: ordersChecked });
 
-		axios.get("/api/orders/doing", {
+		const ordersDoingApi = await axios.get("/api/orders/doing", {
 			headers: {
 				'CSRF-Token': this.state._csrf
 			},
@@ -88,25 +82,22 @@ export default class ListOrders extends React.Component {
 				date
 			}
 		})
-			.then(res => {
-				let productList = res.data.map((item, index) => {
-					return (
-						<tr key={index}>
-							<td>{item.nDesk}</td>
-							<td>€ {parseFloat(item.amount).toFixed(2)}</td>
-							<td>{item.method}</td>
-							<td style={{ textAlign: 'right' }}><a href={'/order/' + item._id} className="btn btn-primary">Guarda</a></td>
-						</tr>
-					)
-				})
-				this.setState({ ordersInProgress: productList });
-			})
-			.catch(err => console.log(err));
+		let ordersDoing = ordersDoingApi.data.map((item, index) => {
+			return (
+				<tr key={index}>
+					<td>{item.tableinfo[0].name}</td>
+					<td>€ {parseFloat(item.amount).toFixed(2)}</td>
+					<td>{item.method}</td>
+					<td style={{ textAlign: 'right' }}><a href={'/order/' + item._id} className="btn btn-primary">Guarda</a></td>
+				</tr>
+			)
+		})
+		this.setState({ ordersInProgress: ordersDoing });
 	}
 
-	editDate(e) {
+	async editDate(e) {
 		this.setState({ date: e.target.value });
-		this.loadAll(e.target.value)
+		await this.loadAll(e.target.value)
 	}
 
 	render() {
@@ -116,7 +107,7 @@ export default class ListOrders extends React.Component {
 					<label htmlFor="dateorders" className="d-block">Filtra per data:</label>
 					<input type="date" name="dateorders" id="dateorders" defaultValue={this.state.date} onChange={this.editDate} />
 
-					<hr/>
+					<hr />
 
 					<p className="t-admin">Ordini da effettuare</p>
 					<table className="tbl-d">

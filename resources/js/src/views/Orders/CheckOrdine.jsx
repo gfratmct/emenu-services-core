@@ -22,7 +22,7 @@ export default class CheckOrdine extends React.Component {
 	async componentWillMount() {
 		const { data } = await axios.get('/api/orders/by/' + this.props.match.params.id)
 
-		this.setState({ tavolo: data.nDesk });
+		this.setState({ tavolo: data.tableinfo[0].name });
 		this.setState({ tot: data.amount });
 		this.setState({ method: data.method });
 		this.setState({ status: data.status });
@@ -50,7 +50,7 @@ export default class CheckOrdine extends React.Component {
 
 		if (data.ok) {
 			alert('Ordine impostato come "Consegnato"!');
-			window.location.href = '/';
+			window.location.href = '/ordini';
 			return;
 		}
 
@@ -62,7 +62,7 @@ export default class CheckOrdine extends React.Component {
 
 		if (data.ok) {
 			alert('Ordine impostato come "Da Effettuare"!');
-			window.location.href = '/';
+			window.location.href = '/ordini';
 			return;
 		}
 
@@ -74,7 +74,7 @@ export default class CheckOrdine extends React.Component {
 
 		if (data.ok) {
 			alert('Ordine impostato come "In Corso"!');
-			window.location.href = '/';
+			window.location.href = '/ordini';
 			return;
 		}
 

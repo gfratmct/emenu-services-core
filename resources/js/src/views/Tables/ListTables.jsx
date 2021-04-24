@@ -15,7 +15,6 @@ export default class ListTables extends React.Component {
 	async componentDidMount() {
 		// load tables available
 		const { data } = await axios.get('/api/tables', { headers: { 'CSRF-Token': this.state._csrf } })
-		console.log(data);
 
 		const tables = data.map((item, index) => {
 			return (
@@ -28,6 +27,19 @@ export default class ListTables extends React.Component {
 		});
 
 		this.setState({ tables: tables });
+
+		const tablesNotAvailableApi = await axios.get('/api/tables/not-available', { headers: { 'CSRF-Token': this.state._csrf } })
+
+		const tablesNotAvailable = tablesNotAvailableApi.data.map((item, index) => {
+			return (
+				<tr>
+					<td>{item.name}</td>
+					<td>{item.access_code}</td>
+				</tr>
+			)
+		});
+
+		this.setState({ notAvailableTable: tablesNotAvailable });
 	}
 
 	render() {
@@ -36,7 +48,7 @@ export default class ListTables extends React.Component {
 				<a href="/tables/add" className="btn btn-success mb-3">Aggiungi un nuovo tavolo</a>
 
 				<h3>Tavoli Disponibili</h3>
-				<table className="tbl-d">
+				<table className="tbl-d mb-5">
 					<thead className="thd-d">
 						<tr>
 							<th>Nome</th>
@@ -46,6 +58,19 @@ export default class ListTables extends React.Component {
 					</thead>
 					<tbody>
 						{this.state.tables}
+					</tbody>
+				</table>
+
+				<h3>Tavoli Non disponibili</h3>
+				<table className="tbl-d">
+					<thead className="thd-d">
+						<tr>
+							<th>Nome</th>
+							<th>Codice di Sicurezza</th>
+						</tr>
+					</thead>
+					<tbody>
+						{this.state.notAvailableTable}
 					</tbody>
 				</table>
 			</div>
