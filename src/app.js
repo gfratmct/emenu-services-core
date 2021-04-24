@@ -44,7 +44,7 @@ db.once('open', function () {
   app.use(main);
 });
 
-const portHttp = process.env.PORT || 4000;
+const portHttp = process.env.PORT || 5000;
 app.listen(portHttp, () => {
-  console.log('Log -> listen in http://localhost:%d\n', portHttp);
+  console.log('Log -> listen in 0.0.0.0:%d\n', portHttp);
 });
