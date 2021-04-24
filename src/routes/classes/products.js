@@ -12,6 +12,7 @@ const { ProductsController } = require('../../controllers/products-controller');
 const products = new ProductsController();
 router.get('/products', cors(), errorMiddleware(authedAdmin), errorMiddleware(products.get));
 router.get('/products/api', cors(), errorMiddleware(authedApi), errorMiddleware(products.get));
+router.get('/products/api/cons', cors(), errorMiddleware(authedApi), errorMiddleware(products.getCons));
 router.get('/products/category', cors(), errorMiddleware(authedApi), errorMiddleware(products.getByCat));
 router.get('/products/get/:id', cors(), errorMiddleware(authedAdmin), errorMiddleware(products.getById));
 router.post('/products/add', cors(), errorMiddleware(authedAdmin), errorMiddleware(products.add));

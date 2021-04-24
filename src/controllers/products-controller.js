@@ -8,6 +8,7 @@ const schemes = require('../utils/schemes');
 class ProductsController {
   constructor () {
     this.get = this.get.bind(this);
+    this.getCons = this.getCons.bind(this);
     this.getByCat = this.getByCat.bind(this);
     this.getById = this.getById.bind(this);
     this.remove = this.remove.bind(this);
@@ -27,6 +28,38 @@ class ProductsController {
 
     let result = await ProductColl.aggregate([
       { $match: { token: token } },
+      {
+        $lookup: {
+          from: 'categories',
+          localField: 'categoryId',
+          foreignField: '_id',
+          as: 'categoryinfo'
+        }
+      }
+    ]);
+    if ( req.query.cons != null && req.query.cons != '' ) {
+      result = await ProductColl.aggregate([
+        { $match: { token: token, cons: true } },
+        {
+          $lookup: {
+            from: 'categories',
+            localField: 'categoryId',
+            foreignField: '_id',
+            as: 'categoryinfo'
+          }
+        }
+      ]);
+    }
+
+    res.status(200).send(result);
+  }
+
+	async getCons(req, res, next) {
+    let token = req.headers.apitoken;
+    if( req.session._id ) token = req.session.token;
+
+    let result = await ProductColl.aggregate([
+      { $match: { token: token, cons: true } },
       {
         $lookup: {
           from: 'categories',
