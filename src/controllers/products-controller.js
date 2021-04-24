@@ -1,17 +1,14 @@
-const mysql = require('mysql');
-const { database, token } = require('../config/config');
+const express = require("express")
+const mongoose = require('mongoose');
 
-const conn = mysql.createConnection({
-  host: database.host,
-  user: database.user,
-  password: database.password,
-  database: database.db,
-  socketPath: database.socket
-});
+const ProductColl = require('../models/product');
+const validation = require('../utils/validation');
+const schemes = require('../utils/schemes');
 
 class ProductsController {
   constructor () {
     this.get = this.get.bind(this);
+    this.getCons = this.getCons.bind(this);
     this.getByCat = this.getByCat.bind(this);
     this.getById = this.getById.bind(this);
     this.remove = this.remove.bind(this);
@@ -19,101 +16,151 @@ class ProductsController {
     this.edit = this.edit.bind(this);
   }
 
-  get(req, res, next) {
-    if ( req.headers.apitoken == undefined && !req.session._id ) return res.json({ error: 'Token not found', ok: false });
-
+  /**
+   * Get all products by restaurant token
+   * @param {express.Request} req 
+   * @param {express.Response} res 
+   * @param {express.NextFunction} next 
+   */
+  async get(req, res, next) {
     let token = req.headers.apitoken;
     if( req.session._id ) token = req.session.token;
 
-    // queries
-    let sql = '';
-    // TODO: Fix SQL Injection fall
-    if ( req.query.cons != null && req.query.cons != '' ) sql = "SELECT * FROM products WHERE cons=1 AND token = \""+token+"\"";
-    else sql = "SELECT * FROM products WHERE token = \""+token+"\"";
+    let result = await ProductColl.aggregate([
+      { $match: { token: token } },
+      {
+        $lookup: {
+          from: 'categories',
+          localField: 'categoryId',
+          foreignField: '_id',
+          as: 'categoryinfo'
+        }
+      }
+    ]);
+    if ( req.query.cons != null && req.query.cons != '' ) {
+      result = await ProductColl.aggregate([
+        { $match: { token: token, cons: true } },
+        {
+          $lookup: {
+            from: 'categories',
+            localField: 'categoryId',
+            foreignField: '_id',
+            as: 'categoryinfo'
+          }
+        }
+      ]);
+    }
 
-    conn.query(sql, function(error, result) {
-      if (error) throw error;
-      return res.json(result);
-    });
+    res.status(200).send(result);
   }
 
-  getByCat(req, res, next) {
-    if ( req.headers.apitoken == undefined && !req.session._id ) return res.json({ error: 'Token not found', ok: false });
-
+	async getCons(req, res, next) {
     let token = req.headers.apitoken;
     if( req.session._id ) token = req.session.token;
 
-    conn.query("SELECT * FROM products WHERE category LIKE ? AND token = ?", [ req.query.cat, token ], function(error, result) {
-      if (error) throw error;
-      return res.json(result);
-    });
-  }
-
-  getById(req, res, next) {
-    if ( !req.session._id ) return res.redirect('/login');
-
-    conn.query("SELECT * FROM products WHERE id = ? AND token = ?", [ req.params.id, req.session.token ], function(error, result) {
-      if (error) throw error;
-      return res.json(result);
-    });
-  }
-
-  remove(req, res, next) {
-    if ( !req.session._id ) return res.redirect('/login');
-
-    conn.query("DELETE FROM products WHERE id = ? AND token = ", [ req.params.id, req.session.token ], function(error, result) {
-      if (error) throw error;
-      return res.redirect('/products');
-    });
-  }
-
-  add(req, res) {
-    if ( !req.session._id ) return res.redirect('/login');
-    console.log(req.body.aggiunte);
-
-    let aggiunte = JSON.stringify(req.body.aggiunte);
-
-    conn.query("INSERT INTO products values(NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [ 
-      req.session.token,
-      req.body.name,
-      req.body.info,
-      req.body.price,
-      req.body.cat,
-      req.body.cons == 'on' ? 1 : 0,
-      aggiunte.split(),
-      new Date().toISOString().slice(0,10),
-      new Date().toISOString().slice(0,10)
-    ], function(error, result) {
-      if (error) throw error;
-      if ( result ) {
-        return res.json({ ok: true });
+    let result = await ProductColl.aggregate([
+      { $match: { token: token, cons: true } },
+      {
+        $lookup: {
+          from: 'categories',
+          localField: 'categoryId',
+          foreignField: '_id',
+          as: 'categoryinfo'
+        }
       }
-      return res.json({ ok: false });
-    });
+    ]);
+    if ( req.query.cons != null && req.query.cons != '' ) {
+      result = await ProductColl.aggregate([
+        { $match: { token: token, cons: true } },
+        {
+          $lookup: {
+            from: 'categories',
+            localField: 'categoryId',
+            foreignField: '_id',
+            as: 'categoryinfo'
+          }
+        }
+      ]);
+    }
+
+    res.status(200).send(result);
   }
 
-  edit(req, res, next) {
-    if ( !req.session._id ) return res.redirect('/login');
+  async getByCat(req, res, next) {
+    let token = req.headers.apitoken;
+    if( req.session._id ) token = req.session.token;
 
-    let aggiunte = JSON.stringify(req.body.aggiunte);
-
-    conn.query("UPDATE products SET name = ?, price = ?, description = ?, cons = ?, category = ?, aggiunte = ?, updated_at = ? WHERE id = ? AND token = ?", [ 
-      req.body.name,
-      req.body.price,
-      req.body.description,
-      req.body.cons ? 1 : 0,
-      req.body.category,
-      aggiunte.split(),
-      new Date().toISOString().slice(0,10),
-      req.params.id,
-      req.session.token,
-    ], function(error, result) {
-      if (error) throw error;
-      if ( result ) {
-        return res.json({ ok: true });
+    const result = await ProductColl.aggregate([
+      { $match: { categoryId: mongoose.Types.ObjectId(req.query.cat), token: token } },
+      {
+        $lookup: {
+          from: 'categories',
+          localField: 'categoryId',
+          foreignField: '_id',
+          as: 'categoryinfo'
+        }
       }
-      return res.json({ ok: false });
+    ]);
+    res.status(200).send(result);
+  }
+
+  async getById(req, res, next) {
+    const result = await ProductColl.aggregate([
+      { $match: { _id: mongoose.Types.ObjectId(req.params.id), token: req.session.token } },
+      {
+        $lookup: {
+          from: 'categories',
+          localField: 'categoryId',
+          foreignField: '_id',
+          as: 'categoryinfo'
+        }
+      }
+    ]);
+    res.status(200).send(result[0]);
+  }
+
+  async remove(req, res, next) {
+    const result = await ProductColl.findOne({ _id: req.params.id, token: req.session.token });
+
+    await result.delete();
+    res.redirect('/products');
+  }
+
+  async add(req, res) {
+    await validation.validateParams(schemes.product, { ...req.body });
+
+    const product = new ProductColl({
+      token: req.session.token,
+      ...req.body
     });
+
+    try {
+      await product.save();
+    } catch (err) {
+      res.status(400).send({ ok: false, msg: 'Impossibile creare il prodotto.' });
+    }
+    
+    res.status(201).send({ ok: true });
+  }
+
+  async edit(req, res, next) {
+    await validation.validateParams(schemes.product, { ...req.body });
+
+    const result = await ProductColl.findOne({ _id: req.params.id, token: req.session.token });
+
+    result.name = req.body.name;
+    result.description = req.body.description;
+    result.others = req.body.others;
+    result.price = req.body.price;
+    result.cons = req.body.cons;
+
+    try {
+      await result.save();
+    } catch (err) {
+      res.status(400).send({ ok: false, err });
+    }
+    
+    res.status(200).send({ ok: true });
   }
 }
 

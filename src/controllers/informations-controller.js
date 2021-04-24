@@ -1,14 +1,4 @@
-const mysql = require('mysql');
-const { database, token } = require('../config/config');
-
-const conn = mysql.createConnection({
-  host: database.host,
-  user: database.user,
-  password: database.password,
-  database: database.db,
-  socketPath: database.socket
-});
-
+const StatusColl = require('../models/status');
 
 class InformationsController {
   constructor () {
@@ -16,33 +6,26 @@ class InformationsController {
     this.edit = this.edit.bind(this);
   }
 
-  get(req, res, next) {
-    if ( req.headers.apitoken == undefined && !req.session._id ) return res.json({ error: 'Token not found', ok: false });
-
+  async get(req, res, next) {
     let token = req.headers.apitoken;
     if( req.session._id ) token = req.session.token;
-    
-    // queries
-    conn.query('SELECT * FROM informations WHERE token = ?', [token], function(error, result) {
-      if (error) throw error;
-      return res.json(result);
-    });
+
+    const result = await StatusColl.findOne({ token });
+    res.status(200).send(result);
   }
 
-  edit(req, res, next) {
-    // if is invalid key token block oreders
-    if ( !req.session._id ) return res.redirect('/login');
+  async edit(req, res, next) {
+    const item = await StatusColl.findOne({ token: req.session.token });
 
-    conn.query("UPDATE informations SET statusRistorante = ?, statusBar = ?, statusOrder = ? WHERE id = ? AND token = ?", [
-      req.body.risto == true ? 1 : 0,
-      req.body.bar == true ? 1 : 0,
-      req.body.order == true ? 1 : 0,
-      req.body.id,
-      req.session.token
-    ], function(error, result) {
-      if (error) throw error;
-      return res.json(result);
-    });
+    console.log({ token: req.session.token })
+    console.log(item);
+
+    item.statusBar = req.body.bar == true;
+    item.statusOrder = req.body.order == true;
+    item.statusRestaurant = req.body.risto == true;
+
+    const result = await item.save();
+    res.status(200).send(result);
   }
 }
 

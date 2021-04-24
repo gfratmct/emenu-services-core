@@ -1,9 +1,10 @@
 const express = require('express');
 const session = require('express-session');
-const ejs = require('ejs');
-const pdf = require('html-pdf');
-const path = require('path');
-let router = express.Router();
+const router = express.Router();
+const { authMiddleware } = require('../middleware/auth');
+const errorMiddleware = require('../middleware/errors');
+
+const authed = authMiddleware.authAssert({ checkIdAssigned: true });
 
 router.use(session({
   secret: '_user',
@@ -14,76 +15,73 @@ router.use(session({
 var csrf = require('csurf');
 var csrfProtection = csrf({ cookie: true })
 
-router.get('/', (req, res, next) => {
-  if ( !req.session._id )
-    return res.redirect('/login');
+const PanelRoutes = {
+  home: async (req, res, next) => {
+		if ( !req.session._id )
+      return res.redirect('/login'); 
 
-  res.render('home', { csrf: '', namePage: 'Admin Page' });
+    res.render('home', { csrf: '', namePage: 'Pannello amministrazione' });
+  },
 
-  next();
-});
+  login: async (req, res) => {
+    if ( req.session._id )
+      return res.redirect('/'); 
 
-router.get('/login', csrfProtection, (req, res, next) => {
-  if ( req.session._id )
-    return res.redirect('/');
-  
-  res.render('home', { csrf: req.csrfToken(), namePage: 'Login Page' });
+    res.render('home', { csrf: req.csrfToken(), namePage: 'Pagina d\'Accesso' });
+  },
 
-  next();
-});
+  products: async (req, res) => {
+    res.render('home', { csrf: '', namePage: 'Lista Prodotti' });
+  },
 
-router.get('/products', (req, res, next) => {
-  if ( !req.session._id )
-    return res.redirect('/login');
-  
-  res.render('home', { csrf: '', namePage: 'List Products' });
+  productsAdd: async (req, res) =>  {
+    res.render('home', { csrf: '', namePage: 'Aggiungi Prodotto' });
+  },
 
-  next();
-});
+  productsEdit: async (req, res) => {
+    res.render('home', { csrf: '', namePage: 'Modifica Prodotto' });
+  },
 
-router.get('/products/add', (req, res, next) => {
-  if ( !req.session._id )
-    return res.redirect('/login');
-  
-  res.render('home', { csrf: '', namePage: 'Add Product' });
+	tables: async (req, res) => {
+    res.render('home', { csrf: '', namePage: 'Lista Tavoli' });
+  },
 
-  next();
-});
+  tableAdd: async (req, res) =>  {
+    res.render('home', { csrf: '', namePage: 'Aggiungi Tavolo' });
+  },
 
-router.get('/products/edit/:id', (req, res, next) => {
-  if ( !req.session._id )
-    return res.redirect('/login');
-  
-  res.render('home', { csrf: '', namePage: 'Modifica Prodotto' });
+  tableEdit: async (req, res) => {
+    res.render('home', { csrf: '', namePage: 'Modifica Tavolo' });
+  },
 
-  next();
-});
+  orders: async (req, res) => {
+    res.render('home', { csrf: '', namePage: 'Ordini' });
+  },
 
-router.get('/ordini', (req, res, next) => {
-  if ( !req.session._id )
-    return res.redirect('/login');
-  
-  res.render('home', { csrf: '', namePage: 'Ordini' });
+  singleOrders: async (req, res) => {
+    res.render('home', { csrf: '', namePage: 'Controlla Ordine' });
+  },
 
-  next();
-});
+  categories: async (req, res) => {
+    res.render('home', { csrf: '', namePage: 'Categorie' });
+  }
+}
 
-router.get('/order/:id', (req, res, next) => {
-  if ( !req.session._id )
-    return res.redirect('/login');
-  
-  res.render('home', { csrf: '', namePage: 'Check Order' });
+router.get('/', errorMiddleware(PanelRoutes.home));
+router.get('/login', csrfProtection, errorMiddleware(PanelRoutes.login));
 
-  next();
-});
+router.get('/products', errorMiddleware(authed), errorMiddleware(PanelRoutes.products));
+router.get('/products/add', errorMiddleware(authed), errorMiddleware(PanelRoutes.productsAdd));
+router.get('/products/edit/:id', errorMiddleware(authed), errorMiddleware(PanelRoutes.productsEdit));
 
-router.get('/categorie', (req, res, next) => {
-  if ( !req.session._id )
-    return res.redirect('/login');
-  
-  res.render('home', { csrf: '', namePage: 'Categorie' });
+router.get('/tables', errorMiddleware(authed), errorMiddleware(PanelRoutes.tables));
+router.get('/tables/add', errorMiddleware(authed), errorMiddleware(PanelRoutes.tableAdd));
+router.get('/tables/edit/:id', errorMiddleware(authed), errorMiddleware(PanelRoutes.tableEdit));
 
-  next();
-});
+
+router.get('/ordini', errorMiddleware(authed), errorMiddleware(PanelRoutes.orders));
+router.get('/order/:id', errorMiddleware(authed), errorMiddleware(PanelRoutes.singleOrders));
+
+router.get('/categorie', errorMiddleware(authed), errorMiddleware(PanelRoutes.categories));
 
 module.exports = router;

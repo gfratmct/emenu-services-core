@@ -1,13 +1,4 @@
-const mysql = require('mysql');
-const { database } = require('../config/config');
-
-const conn = mysql.createConnection({
-  host: database.host,
-  user: database.user,
-  password: database.password,
-  database: database.db,
-  socketPath: database.socket
-});
+const NoteColl = require('../models/note');
 
 class NotesController {
   constructor () {
@@ -16,38 +7,36 @@ class NotesController {
     this.add = this.add.bind(this);
   }
 
-  get(req, res, next) {
-    if ( !req.session._id ) return res.redirect('/login');
-
-    conn.query('SELECT * FROM notes WHERE token = ?', [req.session.token], function(error, result) {
-      if (error) throw error;
-      return res.json(result);
-    });
+  async get(req, res, next) {
+    const result = await NoteColl.find({ token: req.session.token });
+    res.status(200).send(result);
   }
 
-  remove(req, res, next) {
-    if ( !req.session._id ) return res.redirect('/login');
+  async remove(req, res, next) {
+    const note = await NoteColl.findOne({ token: req.session.token, _id: req.params.id });
 
-    conn.query("DELETE FROM notes WHERE id = ? AND token = ", [ req.params.id, req.session.token], function(error, result) {
-      if (error) throw error;
-      return res.redirect('/');
-    });
+    try {
+      await note.delete();
+    } catch (err) {
+      res.status(400).send({ ok: false });
+    }
+
+    res.redirect('/');
   }
 
-  add(req, res) {
-    if ( !req.session._id ) return res.redirect('/login');
-
-    conn.query("INSERT INTO notes VALUES (NULL, ?, ?, ?)", [ 
-      req.session.token,
-      req.body.notetext,
-      new Date().toISOString().slice(0,10)
-    ], function(error, result) {
-      if (error) throw error;
-      if ( result ) {
-        return res.json({ ok: true });
-      }
-      return res.json({ ok: false });
+  async add(req, res) {
+    const note = new NoteColl({
+      token: req.session.token,
+      name: req.body.notetext
     });
+
+    try {
+      await note.save();
+    } catch (err) {
+      res.status(400).send({ ok: false });
+    }
+
+    res.status(201).send({ ok: true });
   }
 }
 

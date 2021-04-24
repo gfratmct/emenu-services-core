@@ -1,5 +1,6 @@
 import React from "react";
 import axios from "axios";
+import { createImportSpecifier } from "typescript";
 
 export default class ProductEdit extends React.Component {
   constructor(props) {
@@ -11,13 +12,13 @@ export default class ProductEdit extends React.Component {
       name: '',
       description: '',
       price: '',
-      category: '',
-      cons: '',
+      categoryId: null,
+      cons: false,
       a_name: '',
       a_price: '',
       a_max: '',
-      aggiunte: [],
-      categories: [],
+      others: [],
+      categories: null,
       _csrf: $('meta[name="csrf"]').attr('content')
     };
 
@@ -28,32 +29,30 @@ export default class ProductEdit extends React.Component {
     this.handleCreate = this.handleCreate.bind(this);
   }
 
-  componentWillMount() {
-    axios.get("/api/products/get/"+this.state._id, this.state, {
+  async componentWillMount() {
+    let { data } = await axios.get("/api/products/get/"+this.state._id, this.state, {
       headers: {
         'CSRF-Token': this.state._csrf
       }
-    })
-      .then(res => {
-        this.setState({ name: res.data[0].name })
-        this.setState({ description: res.data[0].description })
-        this.setState({ price: res.data[0].price })
-        this.setState({ category: res.data[0].category })
-        this.setState({ cons: res.data[0].cons == '1' ? true : false })
-        this.setState({ aggiunte: res.data[0].aggiunte == undefined ? [] : JSON.parse(res.data[0].aggiunte) })
-      })
-      .catch(err => console.log(err));
+    });
 
-    axios.get('/api/categories')
-      .then(res => {
-        let categories = res.data.map((item, index) => {
-          return (
-            <option key={index} value={item.name}>{item.name}</option>
-          );
-        });
-        this.setState({ categories: categories });
-      })
-      .catch(err => console.log(err));
+    this.setState({ name: data.name })
+    this.setState({ description: data.description })
+    this.setState({ price: data.price })
+    this.setState({ categoryId: data.categoryId })
+    this.setState({ cons: data.cons })
+    this.setState({ others: data.others == undefined ? [] : data.others })
+
+    const categories = await axios.get('/api/categories');
+    const dateCategories = categories.data;
+
+    let categoriesMap = dateCategories.map((item, index) => {
+      return (
+        <option key={index} value={item._id}>{item.name}</option>
+      );
+    });
+
+    this.setState({ categories: categoriesMap });
   }
 
   /**
@@ -65,21 +64,25 @@ export default class ProductEdit extends React.Component {
    * 
    * @param {Event} e 
    */
-  handleCreate(e) {
+  async handleCreate(e) {
     e.preventDefault();
-    axios.post("/api/products/edit/"+this.state._id, this.state, {
+    const { data } = await axios.post("/api/products/edit/"+this.state._id, {
+      name: this.state.name,
+      description: this.state.description,
+      price: this.state.price,
+      categoryId: this.state.categoryId,
+      cons: this.state.cons,
+      others: this.state.others
+    }, {
       headers: {
         'CSRF-Token': this.state._csrf
       }
-    })
-      .then(res => {
-        if ( res.data.ok ) {
-          return window.location.href = '/products';
-        }
+    });
 
-        return this.setState({ error: res.data.msg });
-      })
-      .catch(err => console.log(err));
+    if ( data.ok ) {
+      return window.location.href = '/products';
+    }
+    return this.setState({ error: data.msg });
   }
 
   /**
@@ -91,31 +94,39 @@ export default class ProductEdit extends React.Component {
    * @param {Event} e 
    */
   handleOnChange(e) {
-    this.setState({ [e.target.name]: e.target.name == 'cons' ? e.target.checked : e.target.value });
+    if (e.target.name == 'cons') {
+      this.setState({ cons: !this.state.cons });
+      return ;
+    } 
+
+    this.setState({ [e.target.name]: e.target.value });
+    return ;
   }
 
   handleAddAggiunta() {
-    let data = this.state.aggiunte;
+    let data = this.state.others;
+    
     data.push({
       name: this.state.a_name,
       price: isNaN(parseFloat(this.state.a_price)) ? 0 : this.state.a_price,
       max: isNaN(parseInt(this.state.a_max)) ? 0 : this.state.a_max,
     });
+
     this.setState({
       a_name: '',
       a_price: '',
       a_max: '',
-      aggiunte: data
+      others: data
     });
   } 
 
   handleRemoveAggiunta(e) {
-    let data = this.state.aggiunte;
+    let data = this.state.others;
 
     data.splice(e.target.dataset.index ,1);
 
     this.setState({
-      aggiunte: data
+      others: data
     });
   }
 
@@ -136,10 +147,13 @@ export default class ProductEdit extends React.Component {
               <input value={this.state.description} className="form-control" type="text" name="description" id="info-product" onChange={ this.handleOnChange }/>
 
               <label htmlFor="cat-product">Categoria Prodotto</label>
-              <select value={this.state.category} className="form-control" name="category" id="cat-product" onChange={ this.handleOnChange }>
+              {
+                this.state.categoryId != null && this.state.categories != null ?
+                <select defaultValue={this.state.categoryId} className="form-control" name="categoryId" id="cat-product" onChange={ this.handleOnChange }>
                 <option value="">Seleziona una catagoria</option>
                 {this.state.categories}
               </select>
+              : null}
 
               <label htmlFor="cons-product"><input checked={ this.state.cons } type="checkbox" name="cons" id="cons-product" onChange={ this.handleOnChange } /> Consigliati</label>
 
@@ -176,7 +190,7 @@ export default class ProductEdit extends React.Component {
             </thead>
             <tbody>
               {
-                this.state.aggiunte.map( (item, index) => {
+                this.state.others.map( (item, index) => {
                   return (
                     <tr key={index}>
                       <td><button className="btn btn-danger" onClick={this.handleRemoveAggiunta} data-index={index}><i className="fas fa-trash"></i></button></td>

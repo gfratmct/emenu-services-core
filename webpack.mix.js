@@ -11,6 +11,6 @@ const mix = require('laravel-mix');
  |
  */
 
-mix.react('resources/js/index.js', 'public/js')
+mix.js('resources/js/index.js', 'public/js').react()
    .sass('resources/sass/app.scss', 'public/css')
    .copy('resources/img', 'public/img');

@@ -1,15 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
 
-  <title><%= namePage %> | Creazione Siti Web e E-Commerce Catania e dintorni</title>
+  <title>
+    <%= namePage %>
+  </title>
 
-  <% include components/head %> 
+  <meta name="csrf" content="<%= csrf %>">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/public/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/public/css/app.css">
+  <!-- Scripts -->
+  <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js"></script>
+  <script src="/public/js/bootstrap.min.js"></script>
+  <script src="https://kit.fontawesome.com/d00be91af8.js" crossorigin="anonymous"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
 </head>
+
 <body>
   <div id="root"></div>
 
-  <% include components/footer %>
+  <footer class="footer">
+    <div class="footer-copy"></div>
+  </footer>
+
+  <script src="/public/js/index.js"></script>
 </body>
+
 </html>

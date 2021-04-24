@@ -1,0 +1,7 @@
+module.exports.routerUsers = require('./users')
+module.exports.routerCategories = require('./categories')
+module.exports.routerProducts = require('./products')
+module.exports.routerOrders = require('./orders')
+module.exports.routerNotes = require('./notes')
+module.exports.routerInformations = require('./informations')
+module.exports.routerTables = require('./tables')

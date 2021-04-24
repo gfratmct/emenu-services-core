@@ -20,27 +20,25 @@ export default class ProductList extends React.Component {
    * 
    * @param {Event} e 
    */
-  componentDidMount() {
-    axios.get("/api/products", {
+  async componentDidMount() {
+    const { data } = await axios.get("/api/products", {
       headers: {
         'CSRF-Token': this.state._csrf
       }
-    })
-      .then(res => {
-        let productList = res.data.map((item) => {
-          return (
-            <tr key={item._id}>
-              <td>{item.name}</td>
-              <td>&euro; {parseFloat(item.price).toFixed(2)}</td>
-              <td>{item.category}</td>
-              <td>{item.cons == '1' ? 'SI' : 'NO'}</td>
-              <td style={{ textAlign: 'right' }}><a href={'/products/edit/'+item.id} className="btn btn-primary">Modifica</a><a style={{ marginLeft: 10 }} href={'/api/products/remove/'+item.id} className="btn btn-danger">Elimina</a></td>
-            </tr>
-          )
-        })
-        this.setState({ data: productList });
-      })
-      .catch(err => console.log(err));
+    });
+    
+		let productList = data.map((item) => {
+			return (
+				<tr key={item._id}>
+					<td>{item.name}</td>
+					<td>&euro; {parseFloat(item.price).toFixed(2)}</td>
+					<td>{item.categoryinfo[0].name}</td>
+					<td>{item.cons == '1' ? 'SI' : 'NO'}</td>
+					<td style={{ textAlign: 'right' }}><a href={'/products/edit/'+item._id} className="btn btn-primary">Modifica</a><a style={{ marginLeft: 10 }} href={'/api/products/remove/'+item._id} className="btn btn-danger">Elimina</a></td>
+				</tr>
+			)
+		})
+		this.setState({ data: productList });
   }
 
   render() {
