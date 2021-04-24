@@ -21,8 +21,14 @@ const schemes = {
     products: Joi.array().required(),
     method: Joi.string().required(), 
     nDesk: Joi.string().required(), 
+    access_code: Joi.string().required(), 
     amount: Joi.number().required(),
-  })
+  }),
+
+	table: Joi.object({
+		name: Joi.string().required(),
+		access_code: Joi.string().required()
+	})
 }
 
 module.exports = schemes;

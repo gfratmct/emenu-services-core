@@ -9,7 +9,8 @@ const authedAdmin = authMiddleware.authAssert({ checkIdAssigned: true });
 
 const { CategoriesController } = require('../../controllers/categories-controller');
 const categories = new CategoriesController();
-router.get('/categories', cors(), errorMiddleware(authedApi), errorMiddleware(categories.get));
+router.get('/categories', cors(), errorMiddleware(authedAdmin), errorMiddleware(categories.get));
+router.get('/categories/api', cors(), errorMiddleware(authedApi), errorMiddleware(categories.get));
 router.post('/categories/add', cors(), errorMiddleware(authedAdmin), errorMiddleware(categories.add));
 router.get('/categories/remove/:id', cors(), errorMiddleware(authedAdmin), errorMiddleware(categories.remove));
 

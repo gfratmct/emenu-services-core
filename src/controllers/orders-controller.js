@@ -1,5 +1,6 @@
 const OrderColl = require('../models/order');
 const StatusColl = require('../models/status');
+const TableColl = require('../models/table');
 const validation = require('../utils/validation');
 const schemes = require('../utils/schemes');
 const mongoose = require('mongoose');
@@ -66,7 +67,21 @@ class OrdersController {
 		const canAdd = this.canAddOrders(token);
 
 		if (!canAdd) {
-			return res.status(401).send({ ok: false, msg: 'Non puoi effetturare ordini!' });
+			return res.status(200).send({ ok: false, msg: 'Non puoi effetturare ordini!' });
+		}
+
+		const table = req.body.nDesk;
+		const passcode = req.body.access_code;
+		// check pass code
+		const tableFromDB = await TableColl.findOne({ token: token, _id: table, status: 1 });
+
+		console.log(tableFromDB);
+		if (!tableFromDB) {
+			return res.status(200).send({ ok: false, msg: 'Il tavolo che hai selezionato non esiste, se si tratta di un errore contattata un cameriere.' });
+		}
+
+		if (tableFromDB.access_code != passcode) {
+			return res.status(200).send({ ok: false, msg: 'Codice Sicurezza del tavolo non valido, se si tratta di un errore contattata un cameriere.' });
 		}
 
 		await validation.validateParams(schemes.order, { ...req.body });
@@ -80,7 +95,7 @@ class OrdersController {
 		try {
 			await order.save();
 		} catch (err) {
-			res.status(400).send({ ok: false, msg: 'Errore sconosciuto, riprovare dopo.' });
+			res.status(200).send({ ok: false, msg: 'Errore sconosciuto, riprovare dopo.' });
 		}
 
 		res.status(201).send({ ok: true, msg: 'Ordine eseguito!' });

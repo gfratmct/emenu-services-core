@@ -28,6 +28,7 @@ export default class LoginPanel extends React.Component {
    */
   handleLogin(e) {
     e.preventDefault();
+		
     axios.post("/api/user/login", this.state, {
       headers: {
         'CSRF-Token': this.state._csrf

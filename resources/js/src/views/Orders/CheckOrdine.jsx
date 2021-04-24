@@ -19,84 +19,78 @@ export default class CheckOrdine extends React.Component {
 		this.handleDelete = this.handleDelete.bind(this);
 	}
 
-	componentWillMount() {
-		axios.get('/api/orders/by/' + this.props.match.params.id)
-			.then((res) => {
-				this.setState({ tavolo: res.data.nDesk });
-				this.setState({ tot: res.data.amount });
-				this.setState({ method: res.data.method });
-				this.setState({ status: res.data.status });
+	async componentWillMount() {
+		const { data } = await axios.get('/api/orders/by/' + this.props.match.params.id)
 
-				let cardUser = res.data.products.map((item, index) => {
-					return (
-						<tr key={index}>
-							<td>{item.name}</td>
-							<td>{item.info}</td>
-							<td>€ {parseFloat(item.price).toFixed(2)}</td>
-							<td><ul>{item.others.length > 0 ? item.others.map((aggiunta, index) => {
-								return (
-									<li key={index}>{aggiunta.name}</li>
-								)
-							}) : null}</ul></td>
-						</tr>
-					);
-				})
+		this.setState({ tavolo: data.nDesk });
+		this.setState({ tot: data.amount });
+		this.setState({ method: data.method });
+		this.setState({ status: data.status });
 
-				this.setState({ products: cardUser });
-			})
-			.catch(err => console.log(err));
+		let cardUser = data.products.map((item, index) => {
+			return (
+				<tr key={index}>
+					<td>{item.name}</td>
+					<td>{item.info}</td>
+					<td>€ {parseFloat(item.price).toFixed(2)}</td>
+					<td><ul>{item.others.length > 0 ? item.others.map((aggiunta, index) => {
+						return (
+							<li key={index}>{aggiunta.name}</li>
+						)
+					}) : null}</ul></td>
+				</tr>
+			);
+		})
+
+		this.setState({ products: cardUser });
 	}
 
-	handleCheck() {
-		axios.get('/api/orders/check/' + this.props.match.params.id)
-			.then(res => {
-				if (res.data.ok) {
-					alert('Ordine impostato come "Consegnato"!');
-					window.location.href = '/';
-					return;
-				}
-				alert('Ordine non consegnato!');
-			})
-			.catch(err => console.log(err));
+	async handleCheck() {
+		const { data } = await axios.get('/api/orders/check/' + this.props.match.params.id);
+
+		if (data.ok) {
+			alert('Ordine impostato come "Consegnato"!');
+			window.location.href = '/';
+			return;
+		}
+
+		alert('Ordine non consegnato!');
 	}
 
-	handleToDo() {
-		axios.get('/api/orders/todo/' + this.props.match.params.id)
-			.then(res => {
-				if (res.data.ok) {
-					alert('Ordine impostato come "Da Effettuare"!');
-					window.location.href = '/';
-					return;
-				}
-				alert('Ordine non consegnato!');
-			})
-			.catch(err => console.log(err));
+	async handleToDo() {
+		const { data } = await axios.get('/api/orders/todo/' + this.props.match.params.id);
+
+		if (data.ok) {
+			alert('Ordine impostato come "Da Effettuare"!');
+			window.location.href = '/';
+			return;
+		}
+
+		alert('Ordine non consegnato!');
 	}
 
-	handleDoing() {
-		axios.get('/api/orders/doing/' + this.props.match.params.id)
-			.then(res => {
-				if (res.data.ok) {
-					alert('Ordine impostato come "In Corso"!');
-					window.location.href = '/';
-					return;
-				}
-				alert('Ordine non consegnato!');
-			})
-			.catch(err => console.log(err));
+	async handleDoing() {
+		const { data } = await axios.get('/api/orders/doing/' + this.props.match.params.id)
+
+		if (data.ok) {
+			alert('Ordine impostato come "In Corso"!');
+			window.location.href = '/';
+			return;
+		}
+
+		alert('Ordine non consegnato!');
 	}
 
-	handleDelete() {
-		axios.get('/api/orders/delete/' + this.props.match.params.id)
-			.then(res => {
-				if (res.data.ok) {
-					alert('Ordine eliminato!');
-					window.location.href = '/';
-					return;
-				}
-				alert('Ordine non eliminato!');
-			})
-			.catch(err => console.log(err));
+	async handleDelete() {
+		const { data } = await axios.get('/api/orders/delete/' + this.props.match.params.id)
+		
+		if (data.ok) {
+			alert('Ordine eliminato!');
+			window.location.href = '/';
+			return;
+		}
+
+		alert('Ordine non eliminato!');
 	}
 
 	render() {

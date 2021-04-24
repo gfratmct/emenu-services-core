@@ -30,21 +30,18 @@ export default class ProductEdit extends React.Component {
   }
 
   async componentWillMount() {
-    let product = await axios.get("/api/products/get/"+this.state._id, this.state, {
+    let { data } = await axios.get("/api/products/get/"+this.state._id, this.state, {
       headers: {
         'CSRF-Token': this.state._csrf
       }
     });
 
-    let data = product.data;
-    
-    console.log(data[0]);
-    this.setState({ name: data[0].name })
-    this.setState({ description: data[0].description })
-    this.setState({ price: data[0].price })
-    this.setState({ categoryId: data[0].categoryId })
-    this.setState({ cons: data[0].cons })
-    this.setState({ others: data[0].others == undefined ? [] : data[0].others })
+    this.setState({ name: data.name })
+    this.setState({ description: data.description })
+    this.setState({ price: data.price })
+    this.setState({ categoryId: data.categoryId })
+    this.setState({ cons: data.cons })
+    this.setState({ others: data.others == undefined ? [] : data.others })
 
     const categories = await axios.get('/api/categories');
     const dateCategories = categories.data;

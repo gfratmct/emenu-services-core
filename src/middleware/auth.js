@@ -8,10 +8,17 @@ const authMiddleware = {
     }
 
     if (opts.checkIdAssigned) {
+			if (!req.session._id) {
+				return res.redirect('/login');
+			}
       assertExposable(req.session._id, 'access_denied');
     }
 
     if (opts.appTokenAccess) {
+      assertExposable(req.headers.apitoken, 'access_denied');
+
+			const result = await UserColl.find({ token: req.headers.apitoken });
+			assertExposable(result.length > 0, 'access_denied');
       // assertExposable(!(req.headers.apitoken == undefined && !req.session._id), 'token_not_found');
 
       // check if token is valid 

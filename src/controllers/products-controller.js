@@ -83,7 +83,7 @@ class ProductsController {
         }
       }
     ]);
-    res.status(200).send(result);
+    res.status(200).send(result[0]);
   }
 
   async remove(req, res, next) {
@@ -104,7 +104,7 @@ class ProductsController {
     try {
       await product.save();
     } catch (err) {
-      res.status(400).send({ ok: false });
+      res.status(400).send({ ok: false, msg: 'Impossibile creare il prodotto.' });
     }
     
     res.status(201).send({ ok: true });

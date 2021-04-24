@@ -9,13 +9,21 @@ import Navbar from './components/Navbar';
 import LoginPanel from "./views/LoginPanel";
 import AdminPanel from "./views/AdminPanel";
 
+// orders
 import ListOrders from "./views/Orders/ListOrders";
 import CheckOrdine from "./views/Orders/CheckOrdine";
 
+// products
 import ProductAdd from "./views/Products/ProductAdd";
 import ProductEdit from "./views/Products/ProductEdit";
 import ProductList from "./views/Products/ProductList";
 
+// tables
+import ListTables from './views/Tables/ListTables';
+import AddTable from './views/Tables/AddTable';
+import EditTable from './views/Tables/EditTable';
+
+// categories
 import CategoriesPanel from "./views/CategoriesPanel";
 
 export default class App extends React.Component {
@@ -29,9 +37,15 @@ export default class App extends React.Component {
           <Switch>
             <Route exact path="/" component={AdminPanel} />
             <Route exact path="/login" component={LoginPanel} />
+
             <Route exact path="/products" component={ProductList} />
             <Route exact path="/products/add" component={ProductAdd} />
             <Route exact path="/products/edit/:id" component={ProductEdit} />
+
+            <Route exact path="/tables" component={ListTables} />
+            <Route exact path="/tables/add" component={AddTable} />
+            <Route exact path="/tables/edit/:id" component={EditTable} />
+
             <Route exact path="/ordini" component={ListOrders} />
             <Route exact path="/order/:id" component={CheckOrdine} />
             

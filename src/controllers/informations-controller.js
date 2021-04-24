@@ -10,7 +10,7 @@ class InformationsController {
     let token = req.headers.apitoken;
     if( req.session._id ) token = req.session.token;
 
-    const result = await StatusColl.find({ token });
+    const result = await StatusColl.findOne({ token });
     res.status(200).send(result);
   }
 

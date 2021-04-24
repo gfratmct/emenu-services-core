@@ -46,6 +46,11 @@ export default class Navbar extends React.Component {
                     Ordini
                   </a>
                 </li>
+								<li className="nav-item">
+                  <a className="nav-link" href="/tables">
+                    Tavoli
+                  </a>
+                </li>
                 <li className="nav-item">
                   <a className="nav-link" href="/categorie">
                     Categorie

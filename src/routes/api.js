@@ -14,7 +14,8 @@ const {
 	routerNotes,
 	routerOrders,
 	routerProducts,
-	routerUsers
+	routerUsers,
+	routerTables
 } = require('./classes');
 
 router.use(routerCategories);
@@ -23,5 +24,6 @@ router.use(routerNotes);
 router.use(routerOrders);
 router.use(routerProducts);
 router.use(routerUsers);
+router.use(routerTables);
 
 module.exports = router;
