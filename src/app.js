@@ -23,7 +23,6 @@ require('dotenv').config();
 
 // connect to db
 const MONGO_URL = config.mongodb || 'mongodb://127.0.0.1:27017/dmb';
-console.log(MONGO_URL);
 
 mongoose.connect(MONGO_URL, {
   useNewUrlParser: true,
@@ -33,8 +32,6 @@ mongoose.connect(MONGO_URL, {
 
 const db = mongoose.connection;
 
-
-// TODO RESTART SERVER ON ERROR?
 db.on('error', console.error.bind(console, 'connection error:'));
 
 db.once('open', function () {

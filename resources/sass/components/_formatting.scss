@@ -1,44 +1,99 @@
 .t-admin {
-  font-weight: bold;
-  font-size: 22px;
-  margin: 1em 0;
+	font-weight: bold;
+	font-size: 22px;
+	margin: 1em 0;
 }
 
 // tables
 .tbl-d {
-  border-collapse: collapse;
-  width: 100%;
-  margin-bottom: 10px;
+	border-collapse: collapse;
+	width: 100%;
+	margin-bottom: 10px;
 
-  .thd-d {
-    tr > th {
-      background: #000;
-      color: #fff;
-      padding: 10px 20px
-    }
-  }
+	.thd-d {
+		tr > th {
+			background: #619ed6;
+			color: #fff;
+			font-weight: bold;
+			padding: 10px 20px;
 
-  tbody {
-    tr{
-       border: 1px solid #000;
-    }
-    td {
-      padding: 10px 20px;
-    }
-  }
+			&:first-of-type {
+				border-top-left-radius: 8px;
+			}
+
+			&:last-of-type {
+				border-top-right-radius: 8px;
+			}
+		}
+	}
+
+	tbody {
+		tr {
+			&:nth-child(even) {
+				background-color: #f2f2f2;
+			}
+
+			&:last-of-type {
+				td {
+					&:first-of-type {
+						border-bottom-left-radius: 8px;
+					}
+
+					&:last-of-type {
+						border-bottom-right-radius: 8px;
+					}
+				}
+			}
+		}
+
+		border: 1px solid #eee;
+		border-radius: 8px;
+
+		td {
+			padding: 10px 20px;
+		}
+	}
+}
+
+.tbl-order {
+	border-collapse: collapse;
+	width: 100%;
+	margin-bottom: 10px;
+	border-radius:8px!important;
+
+	tr {
+	border-radius:8px!important;
+	border: 1px solid #ddd;
+
+		th {
+			padding: 5px 10px;
+			background-color: #f2f2f2;
+		}
+
+		td {
+			padding: 5px 10px;
+		}
+	}
+
+	border: 1px solid #eee;
+	border-radius: 8px;
+
+	td {
+		padding: 10px 20px;
+	}
 }
 
 .info {
-  margin-top: 30px;
-  p {
-    font-weight: bold;
-    font-size: 22px;
-  }
+	margin-top: 30px;
+	p {
+		font-weight: bold;
+		font-size: 22px;
+	}
 
-  p.cliente,
-  p.postazione,
-  p.tot,
-  p.method,{
-    font-size: 32px;
-  }
+	p.cliente,
+	p.postazione,
+	p.tot,
+	p.method {
+		font-size: 32px;
+	}
 }

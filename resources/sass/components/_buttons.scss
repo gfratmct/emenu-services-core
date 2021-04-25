@@ -7,7 +7,6 @@
   transition: .5s ease;
   display: inline-block;
   text-align: center;
-  border-radius: 0;
 
   // buttons style
   &.btn-outline-light {
@@ -20,6 +19,21 @@
       color: #000;
     }
   }
+
+	&.btn-primary {
+		background-color: #5593CD;
+		border-color: #5593CD;
+		color: #fff;
+		font-weight: bold;
+	}
+	
+	&.btn-success {
+		background-color: #5eb266;
+		border-color: #5eb266;
+		color: #fff;
+		font-weight: bold;
+	}
+	
 
   &.btn-outline-dark {
     background: transparent;

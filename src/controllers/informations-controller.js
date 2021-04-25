@@ -17,9 +17,6 @@ class InformationsController {
   async edit(req, res, next) {
     const item = await StatusColl.findOne({ token: req.session.token });
 
-    console.log({ token: req.session.token })
-    console.log(item);
-
     item.statusBar = req.body.bar == true;
     item.statusOrder = req.body.order == true;
     item.statusRestaurant = req.body.risto == true;

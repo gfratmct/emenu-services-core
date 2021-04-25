@@ -30,6 +30,60 @@ label {
 @import 'components/formatting';
 @import 'components/sections-home';
 
+.wrapper-main-page {
+	display: flex;
+	width: 100%;
+
+	.sidebar-wrapper {
+		width: 20%;
+		max-width: 20%;
+		flex: 0 20%;
+
+		.sidebar {
+			position: fixed;
+			padding: 30px;
+			height: 100%;
+			width: 20%;
+			background-color: #5593CD;
+
+			h3 {
+				font-weight: bold;
+				color: #fff;
+			}
+
+			.sidebar-lists {
+				margin: 0;
+				padding: 0;
+				width: 100%;
+
+				.sidebar-item {
+					display: block;
+					margin-bottom: 20px;
+					width: 100%;
+
+					a {
+						display: block;
+						border-radius: 4px;
+						color: #fff;
+						font-weight: bold;
+						background-color: #417cb3;
+						width: 100%;
+						padding: 10px;
+						text-decoration: none;
+					}
+				}
+			}
+		}
+	}
+
+	.wrapper-main {
+		width: 80%;
+		max-width: 80%;	
+		flex: 0 80%;
+		padding: 30px;
+	}
+}
+
 // Footer 
 .section-footer {
   margin-top: 100px;

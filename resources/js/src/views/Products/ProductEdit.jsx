@@ -96,7 +96,11 @@ const ProductEdit = (props) => {
 	}
 
 	return (
-		<div className="container mt-5">
+		<div className="main-app">
+			<h2>Modifica {name}</h2>
+
+			<hr/>
+			
 			<form onSubmit={handleCreate}>
 				<div className="row">
 					<div className="col-md-6">
@@ -143,8 +147,8 @@ const ProductEdit = (props) => {
 						<button type="button" className="h-100 btn btn-secondary btn-block" onClick={handleAddAggiunta}>Aggiungi</button>
 					</div>
 				</div>
-				<table className="table mt-3">
-					<thead className="thead-dark">
+				<table className="tbl-d mt-3">
+					<thead className="thd-d">
 						<tr>
 							<th></th>
 							<th>Nome</th>

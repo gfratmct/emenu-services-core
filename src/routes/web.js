@@ -64,11 +64,20 @@ const PanelRoutes = {
 
   categories: async (req, res) => {
     res.render('home', { csrf: '', namePage: 'Categorie' });
-  }
+  },
+	
+	services: async (req, res) => {
+    res.render('home', { csrf: '', namePage: 'Servizi' });
+  },
+
+	auth: async (req, res) => {
+		res.send({ id: req.session._id ? req.session._id : false });
+	}
 }
 
 router.get('/', errorMiddleware(PanelRoutes.home));
 router.get('/login', csrfProtection, errorMiddleware(PanelRoutes.login));
+router.get('/auth', errorMiddleware(PanelRoutes.auth));
 
 router.get('/products', errorMiddleware(authed), errorMiddleware(PanelRoutes.products));
 router.get('/products/add', errorMiddleware(authed), errorMiddleware(PanelRoutes.productsAdd));
@@ -79,9 +88,10 @@ router.get('/tables/add', errorMiddleware(authed), errorMiddleware(PanelRoutes.t
 router.get('/tables/edit/:id', errorMiddleware(authed), errorMiddleware(PanelRoutes.tableEdit));
 
 
-router.get('/ordini', errorMiddleware(authed), errorMiddleware(PanelRoutes.orders));
-router.get('/order/:id', errorMiddleware(authed), errorMiddleware(PanelRoutes.singleOrders));
+router.get('/orders', errorMiddleware(authed), errorMiddleware(PanelRoutes.orders));
+router.get('/orders/:id', errorMiddleware(authed), errorMiddleware(PanelRoutes.singleOrders));
 
-router.get('/categorie', errorMiddleware(authed), errorMiddleware(PanelRoutes.categories));
+router.get('/categories', errorMiddleware(authed), errorMiddleware(PanelRoutes.categories));
+router.get('/services', errorMiddleware(authed), errorMiddleware(PanelRoutes.services));
 
 module.exports = router;

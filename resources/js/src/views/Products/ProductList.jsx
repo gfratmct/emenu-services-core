@@ -1,4 +1,9 @@
 import React, { useState, useEffect } from "react";
+import { NavLink } from 'react-router-dom';
+
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faEdit, faTrash } from '@fortawesome/free-solid-svg-icons';
+
 import axios from "axios";
 
 const ProductList = () => {
@@ -25,11 +30,14 @@ const ProductList = () => {
 			let productList = data.map((item) => {
 				return (
 					<tr key={item._id}>
+						<td>
+							<NavLink to={'/products/edit/' + item._id} className="btn btn-primary"><FontAwesomeIcon icon={faEdit} /></NavLink>
+							<NavLink style={{ marginLeft: 10 }} to={'/api/products/remove/' + item._id} className="btn btn-danger"><FontAwesomeIcon icon={faTrash} /></NavLink>
+							</td>
 						<td>{item.name}</td>
 						<td>&euro; {parseFloat(item.price).toFixed(2)}</td>
 						<td>{item.categoryinfo[0].name}</td>
 						<td>{item.cons == '1' ? 'SI' : 'NO'}</td>
-						<td style={{ textAlign: 'right' }}><a href={'/products/edit/' + item._id} className="btn btn-primary">Modifica</a><a style={{ marginLeft: 10 }} href={'/api/products/remove/' + item._id} className="btn btn-danger">Elimina</a></td>
 					</tr>
 				)
 			})
@@ -41,16 +49,21 @@ const ProductList = () => {
 	}, []);
 
 	return (
-		<div className="container mt-5">
+		<div className="main-app">
+			<h2>Prodotti</h2>
+			<p>Qui potrai inserire i prodotti del tuo locale.</p>
+
+			<hr/>
+			
 			<a href="/products/add" className="btn btn-success mb-3">Aggiungi prodotto</a>
 			<table className="tbl-d">
 				<thead className="thd-d">
 					<tr>
+						<th style={{ width: 170 }}></th>
 						<th>Nome</th>
 						<th>Prezzo</th>
 						<th>Categoria</th>
 						<th>Consigliato</th>
-						<th></th>
 					</tr>
 				</thead>
 				<tbody>

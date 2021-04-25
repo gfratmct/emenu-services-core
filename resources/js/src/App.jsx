@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import ReactDOM from "react-dom";
-import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
+import { BrowserRouter, Route, Switch } from "react-router-dom";
+import axios from 'axios';
 
 // components
-import Navbar from './components/Navbar';
+import Sidebar from './components/Sidebar';
 
 // views
 import LoginPanel from "./views/LoginPanel";
@@ -11,7 +12,7 @@ import AdminPanel from "./views/AdminPanel";
 
 // orders
 import ListOrders from "./views/Orders/ListOrders";
-import CheckOrdine from "./views/Orders/CheckOrdine";
+import DetailsOrder from "./views/Orders/DetailsOrder";
 
 // products
 import ProductAdd from "./views/Products/ProductAdd";
@@ -25,33 +26,54 @@ import EditTable from './views/Tables/EditTable';
 
 // categories
 import CategoriesPanel from "./views/CategoriesPanel";
+import ServicesPanel from "./views/ServicesPanel";
 
 const App = () => {
+	const [auth, setAuth] = useState(null);
+
+	useEffect(() => {
+		const call = async () => {
+			const { data } = await axios.get('/auth');
+			setAuth(data.id !== false);
+		}
+		call();
+	}, []);
+
 	return (
-		<>
-			<section className="top-page">
-				<Navbar />
-			</section>
-			<Router>
-				<Switch>
-					<Route exact path="/" component={AdminPanel} />
-					<Route exact path="/login" component={LoginPanel} />
+		<div className="router-pages">
+			<BrowserRouter>
+				{auth === true && auth !== null ?
+					<div className="wrapper-main-page">
+						<section className="sidebar-wrapper">
+							<Sidebar />
+						</section>
+						<section className="wrapper-main">
+							<Switch>
+								<Route exact path="/" component={AdminPanel} />
 
-					<Route exact path="/products" component={ProductList} />
-					<Route exact path="/products/add" component={ProductAdd} />
-					<Route exact path="/products/edit/:id" component={ProductEdit} />
+								<Route exact path="/products" component={ProductList} />
+								<Route exact path="/products/add" component={ProductAdd} />
+								<Route exact path="/products/edit/:id" component={ProductEdit} />
 
-					<Route exact path="/tables" component={ListTables} />
-					<Route exact path="/tables/add" component={AddTable} />
-					<Route exact path="/tables/edit/:id" component={EditTable} />
+								<Route exact path="/tables" component={ListTables} />
+								<Route exact path="/tables/add" component={AddTable} />
+								<Route exact path="/tables/edit/:id" component={EditTable} />
 
-					<Route exact path="/ordini" component={ListOrders} />
-					<Route exact path="/order/:id" component={CheckOrdine} />
+								<Route exact path="/orders" component={ListOrders} />
+								<Route exact path="/orders/:id" component={DetailsOrder} />
 
-					<Route exact path="/categorie" component={CategoriesPanel} />
-				</Switch>
-			</Router>
-		</>
+								<Route exact path="/categories" component={CategoriesPanel} />
+								<Route exact path="/services" component={ServicesPanel} />
+							</Switch>
+						</section>
+					</div>
+					:
+					<Switch>
+						<Route exact path="/login" component={LoginPanel} />
+					</Switch>
+				}
+			</BrowserRouter>
+		</div>
 	);
 }
 

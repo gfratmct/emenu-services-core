@@ -44,7 +44,12 @@ const EditTable = (props) => {
 	}
 
 	return (
-		<div className="container mt-5">
+		<div className="main-app">
+			<h2>Modifica Tavolo Nome/Numero: {name}</h2>
+
+			<hr/>
+
+
 			<form onSubmit={handleCreate}>
 				<div className="row">
 					<div className="col-md-6">

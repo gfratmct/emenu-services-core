@@ -43,30 +43,32 @@ const CategoriesPanel = () => {
 
 	return (
 		<main className="main-app">
-			<div className="container">
-				{/* Categories */}
-				<div className="category-section">
-					<h1>Categorie</h1>
-					{/* Form new note */}
-					<form onSubmit={handleSubmitCategory}>
-						<div className="row">
-							<div className="col-md-9">
-								<label htmlFor="category">Nome categoria</label>
-								<input type="text" maxLength="225" className="form-control" name="category" id="category" onChange={e => setCategory(e.target.value)} />
-							</div>
-							<div className="col-md-3">
-								<label htmlFor="">&nbsp;</label>
-								<input type="submit" value="Aggiungi" className="btn btn-primary btn-block" />
-							</div>
-						</div>
+			{/* Categories */}
+			<div className="category-section">
+				<h2>Categorie</h2>
+				<p>Qui puoi inserire le varie categorie dei prodotti che offri.</p>
 
-					</form>
-
-					<hr />
-
+				<hr/>
+				
+				{/* Form new note */}
+				<form onSubmit={handleSubmitCategory}>
 					<div className="row">
-						{categories}
+						<div className="col-md-9">
+							<label htmlFor="category">Nome categoria</label>
+							<input type="text" maxLength="225" className="form-control" name="category" id="category" onChange={e => setCategory(e.target.value)} />
+						</div>
+						<div className="col-md-3">
+							<label htmlFor="">&nbsp;</label>
+							<input type="submit" value="Aggiungi" className="btn btn-primary btn-block" />
+						</div>
 					</div>
+
+				</form>
+
+				<hr />
+
+				<div className="row">
+					{categories}
 				</div>
 			</div>
 		</main>

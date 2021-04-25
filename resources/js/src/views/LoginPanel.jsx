@@ -33,7 +33,7 @@ const LoginPanel = () => {
 	}
 
 	return (
-		<div className="container mt-5">
+		<div className="main-app">
 			<div className="login-panel" style={{
 				width: 300,
 				disply: 'block',

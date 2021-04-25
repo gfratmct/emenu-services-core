@@ -1,4 +1,9 @@
 import React, { useEffect, useState } from "react";
+import { NavLink } from 'react-router-dom';
+
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faEye } from '@fortawesome/free-solid-svg-icons';
+
 import axios from 'axios';
 import moment from 'moment';
 
@@ -28,10 +33,12 @@ const ListOrders = () => {
 		let ordersList = orders.data.map((item, index) => {
 			return (
 				<tr key={index}>
+					<td>
+						<NavLink to={'/orders/' + item._id} className="btn btn-primary"><FontAwesomeIcon icon={faEye} /></NavLink>
+					</td>
 					<td>{item.tableinfo[0].name}</td>
 					<td>€ {parseFloat(item.amount).toFixed(2)}</td>
 					<td>{item.method}</td>
-					<td style={{ textAlign: 'right' }}><a href={'/order/' + item._id} className="btn btn-primary">Guarda</a></td>
 				</tr>
 			)
 		})
@@ -47,10 +54,12 @@ const ListOrders = () => {
 		let ordersChecked = ordersCheckedApi.data.map((item, index) => {
 			return (
 				<tr key={index}>
+					<td>
+						<NavLink to={'/orders/' + item._id} className="btn btn-primary"><FontAwesomeIcon icon={faEye} /></NavLink>
+					</td>
 					<td>{item.tableinfo[0].name}</td>
 					<td>€ {parseFloat(item.amount).toFixed(2)}</td>
 					<td>{item.method}</td>
-					<td style={{ textAlign: 'right' }}><a href={'/order/' + item._id} className="btn btn-primary">Guarda</a></td>
 				</tr>
 			)
 		})
@@ -66,10 +75,12 @@ const ListOrders = () => {
 		let ordersDoing = ordersDoingApi.data.map((item, index) => {
 			return (
 				<tr key={index}>
+					<td>
+						<NavLink to={'/orders/' + item._id} className="btn btn-primary"><FontAwesomeIcon icon={faEye} /></NavLink>
+					</td>
 					<td>{item.tableinfo[0].name}</td>
 					<td>€ {parseFloat(item.amount).toFixed(2)}</td>
 					<td>{item.method}</td>
-					<td style={{ textAlign: 'right' }}><a href={'/order/' + item._id} className="btn btn-primary">Guarda</a></td>
 				</tr>
 			)
 		})
@@ -81,58 +92,64 @@ const ListOrders = () => {
 
 	return (
 		<main className="main-app">
-			<div className="container mt-2">
-				<label htmlFor="dateorders" className="d-block">Filtra per data:</label>
-				<input type="date" name="dateorders" id="dateorders" defaultValue={date} onChange={(e) => setDate(e.target.value)} />
+			<h2>Ordini</h2>
+			<p>Qui vedrai gli ordini in arrivo dall'app, essi sono divisi in base allo stato che voi scegliete.</p>
 
-				<hr />
+			<hr/>
 
-				<p className="t-admin">Ordini da effettuare</p>
-				<table className="tbl-d">
-					<thead className="thd-d">
-						<tr>
-							<th>Tavolo</th>
-							<th>Totale</th>
-							<th>Pagamento</th>
-							<th></th>
-						</tr>
-					</thead>
-					<tbody>
-						{orders}
-					</tbody>
-				</table>
+			<label htmlFor="dateorders" className="mt-0 d-block">Filtra per data:</label>
+			<input type="date" name="dateorders" id="dateorders" defaultValue={date} onChange={(e) => setDate(e.target.value)} />
 
-				<p className="t-admin">Ordini in corso</p>
-				<table className="tbl-d">
-					<thead className="thd-d">
-						<tr>
-							<th>Tavolo</th>
-							<th>Totale</th>
-							<th>Pagamento</th>
-							<th></th>
-						</tr>
-					</thead>
-					<tbody>
-						{ordersInProgress}
-					</tbody>
-				</table>
+			<hr />
 
-				<p className="t-admin">Ordini consegnati</p>
-				<table className="tbl-d">
-					<thead className="thd-d">
-						<tr>
-							<th>Tavolo</th>
-							<th>Totale</th>
-							<th>Pagamento</th>
-							<th></th>
-						</tr>
-					</thead>
-					<tbody>
-						{ordersChecked}
-					</tbody>
-				</table>
+			<p className="t-admin mt-0">Ordini da effettuare</p>
+			<table className="tbl-d mb-0">
+				<thead className="thd-d">
+					<tr>
+						<th style={{ width: 170 }}></th>
+						<th>Tavolo</th>
+						<th>Totale</th>
+						<th>Pagamento</th>
+					</tr>
+				</thead>
+				<tbody>
+					{orders}
+				</tbody>
+			</table>
 
-			</div>
+			<hr/>
+
+			<p className="t-admin mt-0">Ordini in corso</p>
+			<table className="tbl-d mb-0">
+				<thead className="thd-d">
+					<tr>
+						<th style={{ width: 170 }}></th>
+						<th>Tavolo</th>
+						<th>Totale</th>
+						<th>Pagamento</th>
+					</tr>
+				</thead>
+				<tbody>
+					{ordersInProgress}
+				</tbody>
+			</table>
+
+			<hr/>
+
+			<p className="t-admin mt-0">Ordini consegnati</p>
+			<table className="tbl-d">
+				<thead className="thd-d">
+					<tr>
+						<th style={{ width: 170 }}></th>
+						<th>Tavolo</th>
+						<th>Totale</th>
+						<th>Pagamento</th>
+					</tr>
+				</thead>
+				<tbody>
+					{ordersChecked}
+				</tbody>
+			</table>
 		</main>
 	);
 }
