@@ -1,78 +1,66 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import axios from 'axios';
 
-// components
-import Cover from '../components/Cover';
+const AdminPanel = () => {
+	const [id, setId] = useState('');
+	const [risto, setRisto] = useState(false);
+	const [bar, setBar] = useState(false);
+	const [order, setOrder] = useState(false);
+	const [notetext, setNotetext] = useState('');
+	const [notes, setNotes] = useState([]);
+	const _csrf = $('meta[name="csrf"]').attr('content');
 
-export default class AdminPanel extends React.Component {
-	constructor() {
-		super();
+	useEffect(() => {
+		const callData = async () => {
+			const info = await axios.get('/api/informations/admin', {
+				headers: {
+					'CSRF-Token': _csrf
+				}
+			});
 
-		this.handleOnChangeOptions = this.handleOnChangeOptions.bind(this);
-		this.handleSubmitNote = this.handleSubmitNote.bind(this);
-		this.handleSubmitOptions = this.handleSubmitOptions.bind(this);
-		this.handleOnChange = this.handleOnChange.bind(this);
+			setId(info.data.id);
+			setRisto(info.data.statusRestaurant);
+			setBar(info.data.statusBar);
+			setOrder(info.data.statusOrder);
 
-		this.state = {
-			products: '',
-			productsCons: '',
-			orders: '',
-			id: '',
-			risto: false,
-			bar: false,
-			order: false,
-			notetext: '',
-			notes: [],
-			info: [{ _id: '', statusRistorante: false, statusOrder: false, statusBar: false }],
-			_csrf: $('meta[name="csrf"]').attr('content')
-		};
-	}
+			const notes = await axios.get('/api/notes', {
+				headers: {
+					'CSRF-Token': _csrf
+				}
+			})
 
-	async componentWillMount() {
-		const info = await axios.get('/api/informations/admin', {
-			headers: {
-				'CSRF-Token': this.state._csrf
-			}
-		});
-
-		this.setState({ id: info.data.id });
-		this.setState({ risto: info.data.statusRestaurant });
-		this.setState({ bar: info.data.statusBar });
-		this.setState({ order: info.data.statusOrder });
-
-		const notes = await axios.get('/api/notes', {
-			headers: {
-				'CSRF-Token': this.state._csrf
-			}
-		})
-
-		let notesFixed = notes.data.map((item, index) => {
-			return (
-				<div key={index} className="col-md-3" style={{ marginTop: 10 }}>
-					<div className="card-category">
-						<p>{item.name}</p>
-						<a href={'/api/notes/remove/' + item._id}>
-							<i className="fas fa-times"></i>
-						</a>
+			let notesFixed = notes.data.map((item, index) => {
+				return (
+					<div key={index} className="col-md-3" style={{ marginTop: 10 }}>
+						<div className="card-category">
+							<p>{item.name}</p>
+							<a href={'/api/notes/remove/' + item._id}>
+								<i className="fas fa-times"></i>
+							</a>
+						</div>
 					</div>
-				</div>
-			);
-		});
-		this.setState({ notes: notesFixed });
-	}
+				);
+			});
 
-	async handleSubmitOptions(e) {
+			setNotes(notesFixed);
+		}
+
+		callData();
+	}, []);
+
+	const handleSubmitOptions = async (e) => {
 		e.preventDefault();
-		const { data } = await axios.post('/api/informations/edit',
+
+		await axios.post('/api/informations/edit',
 			{
-				id: this.state.id,
-				risto: this.state.risto,
-				bar: this.state.bar,
-				order: this.state.order
+				id: id,
+				risto: risto,
+				bar: bar,
+				order: order
 			},
 			{
 				headers: {
-					'CSRF-Token': this.state._csrf
+					'CSRF-Token': _csrf
 				}
 			}
 		)
@@ -80,117 +68,109 @@ export default class AdminPanel extends React.Component {
 		window.location.reload();
 	}
 
-	handleOnChangeOptions(e) {
-		this.setState({ [e.target.name]: e.target.checked });
-	}
-
-	handleOnChange(e) {
-		this.setState({ [e.target.name]: e.target.value });
-	}
-
-	async handleSubmitNote() {
-		const result = await axios.post('/api/notes/add', this.state, {
+	const handleSubmitNote = async () => {
+		await axios.post('/api/notes/add', { notetext }, {
 			headers: {
-				'CSRF-Token': this.state._csrf
+				'CSRF-Token': _csrf
 			}
 		});
 	}
 
-	render() {
-		return (
-			<main className="main-app">
-				<div className="container">
+	return (
+		<main className="main-app">
+			<div className="container">
 
-					<div className="evidence-options">
-						<div className="row">
-							<div className="col-md-4">
-								<a href="/ordini" style={{ textDecoration: 'none' }}>
-									<div className="card-evidence orders-card">
-										<h1>Ordini</h1>
-									</div>
-								</a>
-							</div>
-
-							<div className="col-md-4">
-								<a href="/products" style={{ textDecoration: 'none' }}>
-									<div className="card-evidence products-card">
-										<h1>Prodotti</h1>
-									</div>
-								</a>
-							</div>
-
-							<div className="col-md-4">
-								<a href="/categorie" style={{ textDecoration: 'none' }}>
-									<div className="card-evidence categories-card">
-										<h1>Categorie</h1>
-									</div>
-								</a>
-							</div>
+				<div className="evidence-options">
+					<div className="row">
+						<div className="col-md-4">
+							<a href="/ordini" style={{ textDecoration: 'none' }}>
+								<div className="card-evidence orders-card">
+									<h1>Ordini</h1>
+								</div>
+							</a>
 						</div>
-					</div>
 
-					<hr />
-
-					{/* Services Status */}
-					<div className="services-status-controller">
-						<h1>Stato dei servizi</h1>
-						<form onSubmit={this.handleSubmitOptions}>
-							<div className="row" style={{ alignItems: 'center' }}>
-								<input type="hidden" name="id" value={this.state.id} />
-								<div className="col-md-3 pt-1 pb-1 pr-1">
-									<label htmlFor="risto">
-										<input className="mr-2" type="checkbox" name="risto" id="risto" onChange={this.handleOnChangeOptions} checked={this.state.risto} />
-                    Ristorante ({this.state.risto ? 'Attivo' : 'Non attivo'})
-                  </label>
+						<div className="col-md-4">
+							<a href="/products" style={{ textDecoration: 'none' }}>
+								<div className="card-evidence products-card">
+									<h1>Prodotti</h1>
 								</div>
-								<div className="col-md-3 p-1">
-									<label htmlFor="bar">
-										<input className="mr-2" type="checkbox" name="bar" id="bar" onChange={this.handleOnChangeOptions} checked={this.state.bar} />
-                    Bar ({this.state.bar ? 'Attivo' : 'Non attivo'})
-                  </label>
+							</a>
+						</div>
+
+						<div className="col-md-4">
+							<a href="/categorie" style={{ textDecoration: 'none' }}>
+								<div className="card-evidence categories-card">
+									<h1>Categorie</h1>
 								</div>
-								<div className="col-md-3 p-1">
-									<label htmlFor="order">
-										<input className="mr-2" type="checkbox" name="order" id="order" onChange={this.handleOnChangeOptions} checked={this.state.order} />
-                    Ordini ({this.state.order ? 'Attivo' : 'Non attivo'})
-                  </label>
-								</div>
-								<div className="col-md-3">
-									<input type="submit" value="Modifica Valori" className="btn btn-block btn-success" />
-								</div>
-							</div>
-						</form>
-					</div>
-
-					<hr />
-
-					{/* Notes */}
-					<div className="notes-section">
-						<h1>Note</h1>
-						{/* Form new note */}
-						<form onSubmit={this.handleSubmitNote}>
-
-							<div className="row">
-								<div className="col-md-9">
-									<label htmlFor="notetext">Nota</label>
-									<input type="text" maxLength="225" className="form-control" name="notetext" id="notetext" onChange={this.handleOnChange} />
-								</div>
-								<div className="col-md-3">
-									<label htmlFor="">&nbsp;</label>
-									<input type="submit" value="Aggiungi" className="btn btn-primary btn-block" />
-								</div>
-							</div>
-
-						</form>
-
-						<hr />
-
-						<div className="row">
-							{this.state.notes}
+							</a>
 						</div>
 					</div>
 				</div>
-			</main>
-		);
-	}
+
+				<hr />
+
+				{/* Services Status */}
+				<div className="services-status-controller">
+					<h1>Stato dei servizi</h1>
+					<form onSubmit={handleSubmitOptions}>
+						<div className="row" style={{ alignItems: 'center' }}>
+							<input type="hidden" name="id" value={id} />
+							<div className="col-md-3 pt-1 pb-1 pr-1">
+								<label htmlFor="risto">
+									<input className="mr-2" type="checkbox" name="risto" id="risto" onChange={() => setRisto(!risto)} checked={risto} />
+                    Ristorante ({risto ? 'Attivo' : 'Non attivo'})
+                  </label>
+							</div>
+							<div className="col-md-3 p-1">
+								<label htmlFor="bar">
+									<input className="mr-2" type="checkbox" name="bar" id="bar" onChange={() => setBar(!bar)} checked={bar} />
+                    Bar ({bar ? 'Attivo' : 'Non attivo'})
+                  </label>
+							</div>
+							<div className="col-md-3 p-1">
+								<label htmlFor="order">
+									<input className="mr-2" type="checkbox" name="order" id="order" onChange={() => setOrder(!order)} checked={order} />
+                    Ordini ({order ? 'Attivo' : 'Non attivo'})
+                  </label>
+							</div>
+							<div className="col-md-3">
+								<input type="submit" value="Modifica Valori" className="btn btn-block btn-success" />
+							</div>
+						</div>
+					</form>
+				</div>
+
+				<hr />
+
+				{/* Notes */}
+				<div className="notes-section">
+					<h1>Note</h1>
+					{/* Form new note */}
+					<form onSubmit={handleSubmitNote}>
+
+						<div className="row">
+							<div className="col-md-9">
+								<label htmlFor="notetext">Nota</label>
+								<input type="text" maxLength="225" className="form-control" name="notetext" id="notetext" onChange={(e) => setNotetext(e.target.value)} />
+							</div>
+							<div className="col-md-3">
+								<label htmlFor="">&nbsp;</label>
+								<input type="submit" value="Aggiungi" className="btn btn-primary btn-block" />
+							</div>
+						</div>
+
+					</form>
+
+					<hr />
+
+					<div className="row">
+						{notes}
+					</div>
+				</div>
+			</div>
+		</main>
+	);
 }
+
+export default AdminPanel;

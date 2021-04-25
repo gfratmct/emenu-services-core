@@ -1,64 +1,49 @@
-import React from 'react';
+import React, { useState } from 'react';
 import axios from 'axios';
 
-export default class AddTable extends React.Component {
-	constructor() {
-		super();
+const AddTable = () => {
+	const [name, setName] = useState('');
+	const [access_code, setAccess_code] = useState('');
+	const _csrf = $('meta[name="csrf"]').attr('content');
 
-		this.state = {
-			error: '',
-			name: '',
-			access_code: '',
-      _csrf: $('meta[name="csrf"]').attr('content')
-		}
-
-		this.handleCreate = this.handleCreate.bind(this);
-		this.handleOnChange = this.handleOnChange.bind(this);
-	}
-
-	async handleCreate(e) {
+	const handleCreate = async (e) => {
 		e.preventDefault();
 
 		const { data } = await axios.post('/api/tables/add', {
-			name: this.state.name,
-			access_code: this.state.access_code
+			name: name,
+			access_code: access_code
 		},
-		{
-			headers: {
-        'CSRF-Token': this.state._csrf
-			}
-		});
+			{
+				headers: {
+					'CSRF-Token': _csrf
+				}
+			});
 
 		if (data.ok) {
-      return window.location.href = '/tables';
+			return window.location.href = '/tables';
 		}
 
-    return this.setState({ error: data.msg });
+		return this.setState({ error: data.msg });
 	}
 
-	handleOnChange(e) {
-    this.setState({ [e.target.name]: e.target.value });
-    return;
-  }
+	return (
+		<div className="container mt-5">
+			<form onSubmit={handleCreate}>
+				<div className="row">
+					<div className="col-md-6">
+						<label htmlFor="name">Nome/Numero tavolo</label>
+						<input type="text" className="form-control" name="name" id="name" required onChange={(e) => setName(e.target.value)} />
 
-	render() {
-		return (
-			<div className="container mt-5">
-				<form onSubmit={this.handleCreate}>
-					<div className="row">
-						<div className="col-md-6">
-							<label htmlFor="name">Nome/Numero tavolo</label>
-							<input type="text" class="form-control" name="name" id="name" required onChange={this.handleOnChange} />
-
-							<input type="submit" value="Conferma" className="btn btn-success mt-2" />
-						</div>
-						<div className="col-md-6">
-							<label htmlFor="access_code">Codice Sicurezza</label>
-							<input type="text" class="form-control" name="access_code" id="access_code" required onChange={this.handleOnChange} />
-						</div>
+						<input type="submit" value="Conferma" className="btn btn-success mt-2" />
 					</div>
-				</form>
-			</div>
-		)
-	}
+					<div className="col-md-6">
+						<label htmlFor="access_code">Codice Sicurezza</label>
+						<input type="text" className="form-control" name="access_code" id="access_code" required onChange={(e) => setAccess_code(e.target.value)} />
+					</div>
+				</div>
+			</form>
+		</div>
+	)
 }
+
+export default AddTable;

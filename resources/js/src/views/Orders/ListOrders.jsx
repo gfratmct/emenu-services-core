@@ -1,42 +1,25 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import axios from 'axios';
 import moment from 'moment';
 
 // components
 
-export default class ListOrders extends React.Component {
-	constructor() {
-		super();
+const ListOrders = () => {
+	const [orders, setOrders] = useState([]);
+	const [ordersChecked, setOrdersChecked] = useState([]);
+	const [ordersInProgress, setOrdersInProgress] = useState([]);
+	const [date, setDate] = useState(moment().format('yyyy-MM-DD'));
+	const _csrf = $('meta[name="csrf"]').attr('content');
 
-		this.state = {
-			orders: [],
-			ordersChecked: [],
-			ordersInProgress: [],
-			date: moment().format('yyyy-MM-DD'),
-			_csrf: $('meta[name="csrf"]').attr('content')
-		};
+	useEffect(() => {
+		const callData = async () => await loadAll(date);
+		callData();
+	}, [date]);
 
-		this.loadAll = this.loadAll.bind(this);
-		this.editDate = this.editDate.bind(this);
-	}
-
-	/**
-	 * handleLogin
-	 * 
-	 * Calling when form in submitted 
-	 * and send data to server for 
-	 * login user
-	 * 
-	 * @param {Event} e 
-	 */
-	async componentWillMount() {
-		await this.loadAll(this.state.date)
-	}
-
-	async loadAll(date) {
+	const loadAll = async (date) => {
 		const orders = await axios.get("/api/orders", {
 			headers: {
-				'CSRF-Token': this.state._csrf
+				'CSRF-Token': _csrf
 			},
 			params: {
 				date
@@ -52,11 +35,10 @@ export default class ListOrders extends React.Component {
 				</tr>
 			)
 		})
-		this.setState({ orders: ordersList });
 
 		const ordersCheckedApi = await axios.get("/api/orders/checked", {
 			headers: {
-				'CSRF-Token': this.state._csrf
+				'CSRF-Token': _csrf
 			},
 			params: {
 				date
@@ -72,11 +54,10 @@ export default class ListOrders extends React.Component {
 				</tr>
 			)
 		})
-		this.setState({ ordersChecked: ordersChecked });
 
 		const ordersDoingApi = await axios.get("/api/orders/doing", {
 			headers: {
-				'CSRF-Token': this.state._csrf
+				'CSRF-Token': _csrf
 			},
 			params: {
 				date
@@ -92,70 +73,68 @@ export default class ListOrders extends React.Component {
 				</tr>
 			)
 		})
-		this.setState({ ordersInProgress: ordersDoing });
+
+		setOrders(ordersList);
+		setOrdersChecked(ordersChecked)
+		setOrdersInProgress(ordersDoing);
 	}
 
-	async editDate(e) {
-		this.setState({ date: e.target.value });
-		await this.loadAll(e.target.value)
-	}
+	return (
+		<main className="main-app">
+			<div className="container mt-2">
+				<label htmlFor="dateorders" className="d-block">Filtra per data:</label>
+				<input type="date" name="dateorders" id="dateorders" defaultValue={date} onChange={(e) => setDate(e.target.value)} />
 
-	render() {
-		return (
-			<main className="main-app">
-				<div className="container mt-2">
-					<label htmlFor="dateorders" className="d-block">Filtra per data:</label>
-					<input type="date" name="dateorders" id="dateorders" defaultValue={this.state.date} onChange={this.editDate} />
+				<hr />
 
-					<hr />
+				<p className="t-admin">Ordini da effettuare</p>
+				<table className="tbl-d">
+					<thead className="thd-d">
+						<tr>
+							<th>Tavolo</th>
+							<th>Totale</th>
+							<th>Pagamento</th>
+							<th></th>
+						</tr>
+					</thead>
+					<tbody>
+						{orders}
+					</tbody>
+				</table>
 
-					<p className="t-admin">Ordini da effettuare</p>
-					<table className="tbl-d">
-						<thead className="thd-d">
-							<tr>
-								<th>Tavolo</th>
-								<th>Totale</th>
-								<th>Pagamento</th>
-								<th></th>
-							</tr>
-						</thead>
-						<tbody>
-							{this.state.orders}
-						</tbody>
-					</table>
+				<p className="t-admin">Ordini in corso</p>
+				<table className="tbl-d">
+					<thead className="thd-d">
+						<tr>
+							<th>Tavolo</th>
+							<th>Totale</th>
+							<th>Pagamento</th>
+							<th></th>
+						</tr>
+					</thead>
+					<tbody>
+						{ordersInProgress}
+					</tbody>
+				</table>
 
-					<p className="t-admin">Ordini in corso</p>
-					<table className="tbl-d">
-						<thead className="thd-d">
-							<tr>
-								<th>Tavolo</th>
-								<th>Totale</th>
-								<th>Pagamento</th>
-								<th></th>
-							</tr>
-						</thead>
-						<tbody>
-							{this.state.ordersInProgress}
-						</tbody>
-					</table>
+				<p className="t-admin">Ordini consegnati</p>
+				<table className="tbl-d">
+					<thead className="thd-d">
+						<tr>
+							<th>Tavolo</th>
+							<th>Totale</th>
+							<th>Pagamento</th>
+							<th></th>
+						</tr>
+					</thead>
+					<tbody>
+						{ordersChecked}
+					</tbody>
+				</table>
 
-					<p className="t-admin">Ordini consegnati</p>
-					<table className="tbl-d">
-						<thead className="thd-d">
-							<tr>
-								<th>Tavolo</th>
-								<th>Totale</th>
-								<th>Pagamento</th>
-								<th></th>
-							</tr>
-						</thead>
-						<tbody>
-							{this.state.ordersChecked}
-						</tbody>
-					</table>
-
-				</div>
-			</main>
-		);
-	}
+			</div>
+		</main>
+	);
 }
+
+export default ListOrders;

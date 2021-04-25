@@ -1,24 +1,19 @@
 import React from "react";
 
-export default class Cover extends React.Component {
-  constructor() {
-    super();
+const Cover = (props) => {
+	const navbarHeight = -56;
 
-    this.state = {
-      navbarHeight: -56
-    }
-  }
-	render() {
-		return (
-      <div className="cover clearfix" style={{
-        marginTop: this.state.navbarHeight
-      }}>
-        <div className="cover-caption">
-          <div className="cover-copy">
-            { this.props.children }
-          </div>
-        </div>
-      </div>
-		);
-	}
+	return (
+		<div className="cover clearfix" style={{
+			marginTop: navbarHeight
+		}}>
+			<div className="cover-caption">
+				<div className="cover-copy">
+					{props.children}
+				</div>
+			</div>
+		</div>
+	);
 }
+
+export default Cover;

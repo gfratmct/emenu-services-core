@@ -1,86 +1,76 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import axios from 'axios';
 
-export default class CategoriesPanel extends React.Component {
-	constructor() {
-		super();
+const CategoriesPanel = () => {
+	const [category, setCategory] = useState('');
+	const [categories, setCategories] = useState([]);
+	const _csrf = $('meta[name="csrf"]').attr('content');
 
-		this.handleOnchange = this.handleOnchange.bind(this);
-		this.handleSubmitCategory = this.handleSubmitCategory.bind(this);
+	useEffect(() => {
+		const callData = async () => {
+			const { data } = await axios.get('/api/categories', {
+				headers: {
+					'CSRF-Token': _csrf
+				}
+			})
 
-		this.state = {
-			category: '',
-			categories: [],
-			_csrf: $('meta[name="csrf"]').attr('content')
-		};
-	}
-
-	async componentWillMount() {
-		const { data } = await axios.get('/api/categories', {
-			headers: {
-				'CSRF-Token': this.state._csrf
-			}
-		})
-
-		let categories = data.map((item, index) => {
-			return (
-				<div key={index} className="col-md-3" style={{ marginTop: 10 }}>
-					<div className="card-category">
-						<p>{item.name}</p>
-						<a href={'/api/categories/remove/' + item._id}>
-							<i className="fas fa-times"></i>
-						</a>
-					</div>
-				</div>
-			);
-		});
-
-		this.setState({ categories: categories });
-	}
-
-	handleOnchange(e) {
-		this.setState({ [e.target.name]: e.target.value });
-	}
-
-	async handleSubmitCategory(e) {
-		const { data } = await axios.post('/api/categories/add', this.state, {
-			headers: {
-				'CSRF-Token': this.state._csrf
-			}
-		})
-	}
-
-	render() {
-		return (
-			<main className="main-app">
-				<div className="container">
-					{/* Categories */}
-					<div className="category-section">
-						<h1>Categorie</h1>
-						{/* Form new note */}
-						<form onSubmit={this.handleSubmitCategory}>
-
-							<div className="row">
-								<div className="col-md-9">
-									<label htmlFor="category">Nome categoria</label>
-									<input type="text" maxLength="225" className="form-control" name="category" id="category" onChange={this.handleOnchange} />
-								</div>
-								<div className="col-md-3">
-									<label htmlFor="">&nbsp;</label>
-									<input type="submit" value="Aggiungi" className="btn btn-primary btn-block" />
-								</div>
-							</div>
-
-						</form>
-
-						<hr />
-
-						<div className="row">
-							{this.state.categories}
+			let _categories = data.map((item, index) => {
+				return (
+					<div key={index} className="col-md-3" style={{ marginTop: 10 }}>
+						<div className="card-category">
+							<p>{item.name}</p>
+							<a href={'/api/categories/remove/' + item._id}>
+								<i className="fas fa-times"></i>
+							</a>
 						</div>
 					</div>
-				</div>
-			</main>
-		);
+				);
+			});
+
+			setCategories(_categories);
+		}
+
+		callData();
+	}, [])
+
+	const handleSubmitCategory = async (e) => {
+		await axios.post('/api/categories/add', { category }, {
+			headers: {
+				'CSRF-Token': _csrf
+			}
+		});
 	}
+
+	return (
+		<main className="main-app">
+			<div className="container">
+				{/* Categories */}
+				<div className="category-section">
+					<h1>Categorie</h1>
+					{/* Form new note */}
+					<form onSubmit={handleSubmitCategory}>
+						<div className="row">
+							<div className="col-md-9">
+								<label htmlFor="category">Nome categoria</label>
+								<input type="text" maxLength="225" className="form-control" name="category" id="category" onChange={e => setCategory(e.target.value)} />
+							</div>
+							<div className="col-md-3">
+								<label htmlFor="">&nbsp;</label>
+								<input type="submit" value="Aggiungi" className="btn btn-primary btn-block" />
+							</div>
+						</div>
+
+					</form>
+
+					<hr />
+
+					<div className="row">
+						{categories}
+					</div>
+				</div>
+			</div>
+		</main>
+	);
 }
+
+export default CategoriesPanel;

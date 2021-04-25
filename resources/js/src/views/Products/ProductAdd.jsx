@@ -1,193 +1,161 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
 
-export default class ProductAdd extends React.Component {
-  constructor() {
-    super();
+const ProductAdd = () => {
+	const [name, setName] = useState('');
+	const [description, setDescription] = useState('');
+	const [price, setPrice] = useState('');
+	const [categoryId, setCategoryId] = useState('');
+	const [cons, setCons] = useState(false);
+	const [a_name, setA_name] = useState('');
+	const [a_price, setA_price] = useState('');
+	const [a_max, setA_max] = useState('');
+	const [others, setOthers] = useState([]);
+	const [categories, setCategories] = useState([]);
+	const _csrf = $('meta[name="csrf"]').attr('content');
 
-    this.state = {
-      error: '',
-      name: '',
-      description: '',
-      price: '',
-      categoryId: '',
-      cons: false,
-      a_name: '',
-      a_price: '',
-      a_max: '',
-      others: [],
-      categories: [],
-      _csrf: $('meta[name="csrf"]').attr('content')
-    };
+	useEffect(() => {
+		const callData = async () => {
+			const { data } = await axios.get('/api/categories');
 
-    // for access 'this'
-    this.handleOnChange = this.handleOnChange.bind(this);
-    this.handleRemoveAggiunta = this.handleRemoveAggiunta.bind(this);
-    this.handleCreate = this.handleCreate.bind(this);
-    this.handleAddAggiunta = this.handleAddAggiunta.bind(this);
-  }
+			let resCategories = data.map((item, index) => {
+				return (
+					<option key={index} value={item._id}>{item.name}</option>
+				);
+			});
 
-  async componentWillMount() {
-    const { data } = await axios.get('/api/categories');
+			setCategories(resCategories);
+		}
 
-    let categories = data.map((item, index) => {
-      return (
-        <option key={index} value={item._id}>{item.name}</option>
-      );
-    });
-    this.setState({ categories: categories });
-  }
+		callData();
+	}, []);
 
-  /**
-   * handleLogin
-   * 
-   * Calling when form in submitted 
-   * and send data to server for 
-   * login user
-   * 
-   * @param {Event} e 
-   */
-  async handleCreate(e) {
-    e.preventDefault();
+	/**
+	 * handleLogin
+	 * 
+	 * Calling when form in submitted 
+	 * and send data to server for 
+	 * login user
+	 * 
+	 * @param {Event} e 
+	 */
+	const handleCreate = async (e) => {
+		e.preventDefault();
 
-    const { data } = await axios.post("/api/products/add", {
-      name: this.state.name,
-      description: this.state.description,
-      price: this.state.price,
-      categoryId: this.state.categoryId,
-      cons: this.state.cons,
-      others: this.state.others
-    }, {
-      headers: {
-        'CSRF-Token': this.state._csrf
-      }
-    });
+		const { data } = await axios.post("/api/products/add", {
+			name: name,
+			description: description,
+			price: price,
+			categoryId: categoryId,
+			cons: cons,
+			others: others
+		}, {
+			headers: {
+				'CSRF-Token': _csrf
+			}
+		});
 
-    if (data.ok) {
-      return window.location.href = '/products';
-    }
+		if (data.ok) {
+			return window.location.href = '/products';
+		}
+	}
 
-    return this.setState({ error: data.msg });
-  }
+	const handleAddAggiunta = async () => {
+		let data = others;
 
-  /**
-   * handleOnChange
-   * 
-   * Save to this.state data
-   * from login form
-   * 
-   * @param {Event} e 
-   */
-  handleOnChange(e) {
-    if (e.target.name == 'cons') {
-      this.setState({ cons: !this.state.cons });
-      return;
-    }
+		data.push({
+			name: a_name,
+			price: isNaN(parseFloat(a_price)) ? 0 : a_price,
+			max: isNaN(parseInt(a_max)) ? 0 : a_max,
+		});
 
-    this.setState({ [e.target.name]: e.target.value });
-    return;
-  }
+		setA_max('');
+		setA_price('');
+		setA_name('');
+		setOthers(data);
+	}
 
-  handleAddAggiunta() {
-    let data = this.state.others;
+	const handleRemoveAggiunta = async (e) => {
+		let data = others;
 
-    data.push({
-      name: this.state.a_name,
-      price: isNaN(parseFloat(this.state.a_price)) ? 0 : this.state.a_price,
-      max: isNaN(parseInt(this.state.a_max)) ? 0 : this.state.a_max,
-    });
+		data.splice(e.target.dataset.index, 1);
 
-    this.setState({
-      a_name: '',
-      a_price: '',
-      a_max: '',
-      others: data
-    });
-  }
+		setOthers(data);
+	}
 
-  handleRemoveAggiunta(e) {
-    let data = this.state.others;
+	return (
+		<div className="container mt-5">
+			<form onSubmit={handleCreate}>
+				<div className="row">
+					<div className="col-md-6">
+						<label htmlFor="name-product">Nome Prodotto</label>
+						<input className="form-control" type="text" name="name" id="name-product" onChange={(e) => setName(e.target.value)} />
 
-    data.splice(e.target.dataset.index, 1);
+						<label htmlFor="price-product">Prezzo Prodotto</label>
+						<input className="form-control" step="0.01" type="number" name="price" id="price-product" onChange={(e) => setPrice(e.target.value)} />
+					</div>
+					<div className="col-md-6">
+						<label htmlFor="info-product">Info Prodotto</label>
+						<input className="form-control" type="text" name="description" id="info-product" onChange={(e) => setDescription(e.target.value)} />
 
-    this.setState({
-      others: data
-    });
-  }
+						<label htmlFor="cat-product">Categoria Prodotto</label>
+						<select className="form-control" name="categoryId" id="cat-product" onChange={(e) => setCategoryId(e.target.value)}>
+							<option value="">Seleziona una catagoria</option>
+							{categories}
+						</select>
 
-  render() {
-    return (
-      <div className="container mt-5">
-        <form onSubmit={this.handleCreate}>
-          <div className="row">
-            <div className="col-md-6">
-              <label htmlFor="name-product">Nome Prodotto</label>
-              <input className="form-control" type="text" name="name" id="name-product" onChange={this.handleOnChange} />
+						<label htmlFor="cons-product"><input type="checkbox" name="cons" id="cons-product" onChange={() => setCons(!cons)} /> Consigliati</label>
 
-              <label htmlFor="price-product">Prezzo Prodotto</label>
-              <input className="form-control" step="0.01" type="number" name="price" id="price-product" onChange={this.handleOnChange} />
-            </div>
-            <div className="col-md-6">
-              <label htmlFor="info-product">Info Prodotto</label>
-              <input className="form-control" type="text" name="description" id="info-product" onChange={this.handleOnChange} />
+						<input type="submit" value="Aggiungi" className="btn btn-success btn-block" />
+					</div>
+				</div>
 
-              <label htmlFor="cat-product">Categoria Prodotto</label>
-              <select className="form-control" name="categoryId" id="cat-product" onChange={this.handleOnChange}>
-                <option value="">Seleziona una catagoria</option>
-                {this.state.categories}
-              </select>
+			</form>
+			{/* aggiunte */}
+			<div className="aggiunte-product mt-5" id="aggiunte-product">
+				<h2>Aggiungi delle aggiunte extra nel tuo prodotto</h2>
+				<div className="row">
+					<div className="col-md-3">
+						<input type="text" className="form-control" name="a_name" value={a_name} placeholder="Nome aggiunta" onChange={(e) => setA_name(e.target.value)} />
+					</div>
+					<div className="col-md-3">
+						<input type="number" step="0.01" className="form-control" name="a_price" value={a_price} placeholder="Prezzo aggiuntivo" onChange={(e) => setA_price(e.target.value)} />
+					</div>
+					<div className="col-md-3">
+						<input type="number" step="1" className="form-control" name="a_max" value={a_max} placeholder="Massimo" onChange={(e) => setA_max(e.target.value)} />
+					</div>
+					<div className="col-md-3">
+						<button type="button" className="h-100 btn btn-secondary btn-block" onClick={handleAddAggiunta}>Aggiungi</button>
+					</div>
+				</div>
+				<table className="table mt-3">
+					<thead className="thead-dark">
+						<tr>
+							<th></th>
+							<th>Nome</th>
+							<th>Prezzo</th>
+							<th>Max</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							others.map((item, index) => {
+								return (
+									<tr key={index}>
+										<td><button className="btn btn-danger" onClick={handleRemoveAggiunta} data-index={index}><i className="fas fa-trash"></i></button></td>
+										<td>{item.name}</td>
+										<td style={{ textAlign: 'left' }}>€ {parseFloat(item.price).toFixed(2)}</td>
+										<td style={{ textAlign: 'left' }}>{parseInt(item.max)}</td>
+									</tr>
+								);
+							})
+						}
+					</tbody>
 
-              <label htmlFor="cons-product"><input type="checkbox" name="cons" id="cons-product" onChange={this.handleOnChange} /> Consigliati</label>
-
-              <input type="submit" value="Aggiungi" className="btn btn-success btn-block" />
-            </div>
-          </div>
-
-        </form>
-        {/* aggiunte */}
-        <div className="aggiunte-product mt-5" id="aggiunte-product">
-          <h2>Aggiungi delle aggiunte extra nel tuo prodotto</h2>
-          <div className="row">
-            <div className="col-md-3">
-              <input type="text" className="form-control" name="a_name" value={this.state.a_name} placeholder="Nome aggiunta" onChange={this.handleOnChange} />
-            </div>
-            <div className="col-md-3">
-              <input type="number" step="0.01" className="form-control" name="a_price" value={this.state.a_price} placeholder="Prezzo aggiuntivo" onChange={this.handleOnChange} />
-            </div>
-            <div className="col-md-3">
-              <input type="number" step="1" className="form-control" name="a_max" value={this.state.a_max} placeholder="Massimo" onChange={this.handleOnChange} />
-            </div>
-            <div className="col-md-3">
-              <button type="button" className="h-100 btn btn-secondary btn-block" onClick={this.handleAddAggiunta}>Aggiungi</button>
-            </div>
-          </div>
-          <table className="table mt-3">
-            <thead className="thead-dark">
-              <tr>
-                <th></th>
-                <th>Nome</th>
-                <th>Prezzo</th>
-                <th>Max</th>
-              </tr>
-            </thead>
-            <tbody>
-              {
-                this.state.others.map((item, index) => {
-                  return (
-                    <tr key={index}>
-                      <td><button className="btn btn-danger" onClick={this.handleRemoveAggiunta} data-index={index}><i className="fas fa-trash"></i></button></td>
-                      <td>{item.name}</td>
-                      <td style={{ textAlign: 'left' }}>€ {parseFloat(item.price).toFixed(2)}</td>
-                      <td style={{ textAlign: 'left' }}>{parseInt(item.max)}</td>
-                    </tr>
-                  );
-                })
-              }
-            </tbody>
-
-          </table>
-        </div>
-      </div>
-    );
-  }
+				</table>
+			</div>
+		</div>
+	);
 }
+
+export default ProductAdd;
