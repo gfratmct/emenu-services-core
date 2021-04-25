@@ -11,12 +11,26 @@ class UserController {
   constructor () {
     this.login = this.login.bind(this);
     this.logout = this.logout.bind(this);
+		this.getUsers = this.getUsers.bind(this);
+		this.singleUser = this.singleUser.bind(this);
+		this.editUser = this.editUser.bind(this);
+		this.deleteUser = this.deleteUser.bind(this);
   }
 
   async auth(email, password) {
     const result = await UserColl.findOne({ email, password });
     return result;
   }
+
+	async getUsers(req, res, next) {
+		const result = await UserColl.find();
+    res.status(200).send(result);
+	}
+
+	async singleUser(req, res, next) {
+		const result = await UserColl.findOne({ _id: req.params.id });
+    res.status(200).send(result);
+	}
 
   async createUser(req, res, next) {
     await validation.validateParams(schemes.user, { ...req.body });
@@ -37,6 +51,36 @@ class UserController {
     }
 
     res.status(201).send({ ok: true, msg: 'Utente creato con successo.' });
+  }
+
+	async editUser(req, res, next) {
+    await validation.validateParams(schemes.user, { ...req.body });
+
+    const user = await UserColl.findOne({ _id: req.params.id });
+		user.name = req.body.name;
+		user.surname = req.body.surname;
+		user.email = req.body.email;
+
+    try {
+      await user.save();
+    } catch (err) {
+       res.status(400).send({ ok: false, msg: 'Errore.' });
+    }
+
+    res.status(201).send({ ok: true, msg: 'Utente aggiornato con successo.' });
+  }
+
+	async deleteUser(req, res, next) {
+    const user = await UserColl.findOne({ _id: req.params.id });
+
+    try {
+      await user.delete();
+			// todo remove all products, orders, status, notes, categories, ecc.
+    } catch (err) {
+       res.status(400).send({ ok: false, msg: 'Errore.' });
+    }
+
+    res.status(201).send({ ok: true, msg: 'Utente eliminato con successo.' });
   }
 
   async login(req, res, next) {

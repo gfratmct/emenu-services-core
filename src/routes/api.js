@@ -1,5 +1,5 @@
 const express = require('express');
-let router = express.Router();
+const router = express.Router();
 
 router.use((req, res, next) => {
   res.append('Access-Control-Allow-Origin', ['*']);

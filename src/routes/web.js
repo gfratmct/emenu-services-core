@@ -5,6 +5,7 @@ const { authMiddleware } = require('../middleware/auth');
 const errorMiddleware = require('../middleware/errors');
 
 const authed = authMiddleware.authAssert({ checkIdAssigned: true });
+const authedAdmin = authMiddleware.authAssert({ admin: true });
 
 router.use(session({
   secret: '_user',
@@ -79,19 +80,22 @@ router.get('/', errorMiddleware(PanelRoutes.home));
 router.get('/login', csrfProtection, errorMiddleware(PanelRoutes.login));
 router.get('/auth', errorMiddleware(PanelRoutes.auth));
 
+// normal users
 router.get('/products', errorMiddleware(authed), errorMiddleware(PanelRoutes.products));
 router.get('/products/add', errorMiddleware(authed), errorMiddleware(PanelRoutes.productsAdd));
 router.get('/products/edit/:id', errorMiddleware(authed), errorMiddleware(PanelRoutes.productsEdit));
-
 router.get('/tables', errorMiddleware(authed), errorMiddleware(PanelRoutes.tables));
 router.get('/tables/add', errorMiddleware(authed), errorMiddleware(PanelRoutes.tableAdd));
 router.get('/tables/edit/:id', errorMiddleware(authed), errorMiddleware(PanelRoutes.tableEdit));
-
-
 router.get('/orders', errorMiddleware(authed), errorMiddleware(PanelRoutes.orders));
 router.get('/orders/:id', errorMiddleware(authed), errorMiddleware(PanelRoutes.singleOrders));
-
 router.get('/categories', errorMiddleware(authed), errorMiddleware(PanelRoutes.categories));
 router.get('/services', errorMiddleware(authed), errorMiddleware(PanelRoutes.services));
+
+// staff
+router.get('/admin', errorMiddleware(authedAdmin), errorMiddleware(PanelRoutes.login));
+router.get('/admin/users', errorMiddleware(authedAdmin), errorMiddleware(PanelRoutes.login));
+router.get('/admin/users/add', errorMiddleware(authedAdmin), errorMiddleware(PanelRoutes.login));
+router.get('/admin/users/edit/:id', errorMiddleware(authedAdmin), errorMiddleware(PanelRoutes.login));
 
 module.exports = router;

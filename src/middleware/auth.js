@@ -7,6 +7,20 @@ const authMiddleware = {
       assertExposable(req.session.token, 'token_not_found');
     }
 
+		if (opts.admin) {
+			console.log(req.session)
+			console.log(!req.session.isAdmin)
+			console.log(!req.session._id)
+			
+			if (!req.session._id) {
+				return res.redirect('/login');
+			}
+
+			if (!req.session.isAdmin) {
+				return res.redirect('/login');
+			}
+		}
+
     if (opts.checkIdAssigned) {
 			if (!req.session._id) {
 				return res.redirect('/login');

@@ -7,7 +7,7 @@ const csrfProtection = csrf({ cookie: true });
 
 const { authMiddleware } = require('../../middleware/auth');
 
-const authed = authMiddleware.authAssert({ checkIdAssigned: true, admin: true });
+const authed = authMiddleware.authAssert({ checkIdAssigned: true});
 
 const { UserController } = require('../../controllers/users-controller');
 const user = new UserController();
@@ -24,8 +24,7 @@ const limitLoginLogin = rateLimit({
 }); 
 
 //todo add csrfProtection
-router.post('/user/create', errorMiddleware(authed), errorMiddleware(user.createUser));
 router.post('/user/login', csrfProtection, limitLoginLogin, errorMiddleware(user.login));
-router.get('/user/logout', errorMiddleware(user.logout));
+router.get('/user/logout', errorMiddleware(authed), errorMiddleware(user.logout));
 
 module.exports = router;
