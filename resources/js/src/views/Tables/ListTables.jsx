@@ -54,7 +54,7 @@ const ListTables = () => {
 
 			<hr/>
 
-			<a href="/tables/add" className="btn btn-success mb-3">Aggiungi un nuovo tavolo</a>
+			<NavLink to="/tables/add" className="btn btn-success mb-3">Aggiungi un nuovo tavolo</NavLink>
 
 			<h3>Tavoli Disponibili</h3>
 			<table className="tbl-d mb-0">

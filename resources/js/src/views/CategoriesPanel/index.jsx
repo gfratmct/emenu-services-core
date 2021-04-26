@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { NavLink } from 'react-router-dom';
 import axios from 'axios';
 
 const CategoriesPanel = () => {
@@ -19,9 +20,9 @@ const CategoriesPanel = () => {
 					<div key={index} className="col-md-3" style={{ marginTop: 10 }}>
 						<div className="card-category">
 							<p>{item.name}</p>
-							<a href={'/api/categories/remove/' + item._id}>
+							<NavLink to={'/api/categories/remove/' + item._id}>
 								<i className="fas fa-times"></i>
-							</a>
+							</NavLink>
 						</div>
 					</div>
 				);

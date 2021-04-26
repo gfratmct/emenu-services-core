@@ -55,7 +55,7 @@ const ProductList = () => {
 
 			<hr/>
 			
-			<a href="/products/add" className="btn btn-success mb-3">Aggiungi prodotto</a>
+			<NavLink to="/products/add" className="btn btn-success mb-3">Aggiungi prodotto</NavLink>
 			<table className="tbl-d">
 				<thead className="thd-d">
 					<tr>

@@ -44,7 +44,7 @@ const DetailsOrder = (props) => {
 
 		if (data.ok) {
 			alert('Ordine impostato come "Consegnato"!');
-			window.location.href = '/ordini';
+			window.location.href = '/orders';
 			return;
 		}
 
@@ -56,7 +56,7 @@ const DetailsOrder = (props) => {
 
 		if (data.ok) {
 			alert('Ordine impostato come "Da Effettuare"!');
-			window.location.href = '/ordini';
+			window.location.href = '/orders';
 			return;
 		}
 
@@ -68,7 +68,7 @@ const DetailsOrder = (props) => {
 
 		if (data.ok) {
 			alert('Ordine impostato come "In Corso"!');
-			window.location.href = '/ordini';
+			window.location.href = '/orders';
 			return;
 		}
 

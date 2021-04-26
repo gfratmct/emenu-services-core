@@ -1,4 +1,5 @@
 import React from "react";
+import { NavLink } from 'react-router-dom';
 
 const Card = (props) => {
 	return (
@@ -9,7 +10,7 @@ const Card = (props) => {
 			<div className="card-body">
 				<h3>{props.title}</h3>
 				<p>{props.text}</p>
-				<a className="xjabr-btn xjabr-btn-outline-dark" href={props.link}>{props.textLink}</a>
+				<NavLink className="xjabr-btn xjabr-btn-outline-dark" to={props.link}>{props.textLink}</NavLink>
 			</div>
 			{ props.children}
 		</div>

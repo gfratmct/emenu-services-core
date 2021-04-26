@@ -25,7 +25,7 @@ class CategoriesController {
       console.log(err);
     }
 
-    res.redirect('/categorie');
+    res.redirect('/categories');
   }
 
   async add(req, res) {

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { NavLink } from 'react-router-dom';
 import axios from 'axios';
 
 const AdminPanel = () => {
@@ -19,9 +20,9 @@ const AdminPanel = () => {
 					<div key={index} className="col-md-3" style={{ marginTop: 10 }}>
 						<div className="card-category">
 							<p>{item.name}</p>
-							<a href={'/api/notes/remove/' + item._id}>
+							<NavLink to={'/api/notes/remove/' + item._id}>
 								<i className="fas fa-times"></i>
-							</a>
+							</NavLink>
 						</div>
 					</div>
 				);
@@ -46,27 +47,27 @@ const AdminPanel = () => {
 			<div className="evidence-options">
 				<div className="row">
 					<div className="col-md-4">
-						<a href="/orders" style={{ textDecoration: 'none' }}>
+						<NavLink to="/orders" style={{ textDecoration: 'none' }}>
 							<div className="card-evidence orders-card">
 								<h1>Ordini</h1>
 							</div>
-						</a>
+						</NavLink>
 					</div>
 
 					<div className="col-md-4">
-						<a href="/products" style={{ textDecoration: 'none' }}>
+						<NavLink to="/products" style={{ textDecoration: 'none' }}>
 							<div className="card-evidence products-card">
 								<h1>Prodotti</h1>
 							</div>
-						</a>
+						</NavLink>
 					</div>
 
 					<div className="col-md-4">
-						<a href="/categories" style={{ textDecoration: 'none' }}>
+						<NavLink to="/categories" style={{ textDecoration: 'none' }}>
 							<div className="card-evidence categories-card">
 								<h1>Categorie</h1>
 							</div>
-						</a>
+						</NavLink>
 					</div>
 				</div>
 			</div>
