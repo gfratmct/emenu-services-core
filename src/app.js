@@ -6,6 +6,8 @@ const bodyParser = require('body-parser');
 const mongoose = require('mongoose');
 const config = require('./config/config')
 const cors = require('cors');
+const https = require('https');
+const fs = require('fs');
 
 let app = express();
 
@@ -42,6 +44,14 @@ db.once('open', function () {
 });
 
 const portHttp = process.env.PORT || 5000;
+const portHttps = process.env.PORT_SSL || 5001;
+
 app.listen(portHttp, () => {
-  console.log('Log -> listen in 0.0.0.0:%d\n', portHttp);
+  console.log('Log -> listen in 0.0.0.0:%d', portHttp);
 });
+
+https.createServer({
+	key: fs.readFileSync(process.env.PRIVATE_KEY_CERT),
+	cert: fs.readFileSync(process.env.PUBLIC_KEY_CERT),
+	ca: fs.readFileSync(process.env.CA_KEY_CERT)
+}, app).listen(portHttps, () => console.log('Log -> listen in 0.0.0.0:%d', portHttps));
