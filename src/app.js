@@ -50,8 +50,8 @@ app.listen(portHttp, () => {
   console.log('Log -> listen in 0.0.0.0:%d', portHttp);
 });
 
-// https.createServer({
-// 	key: fs.readFileSync(process.env.PRIVATE_KEY_CERT),
-// 	cert: fs.readFileSync(process.env.PUBLIC_KEY_CERT),
-// 	ca: fs.readFileSync(process.env.CA_KEY_CERT)
-// }, app).listen(portHttps, () => console.log('Log -> listen in 0.0.0.0:%d', portHttps));
+https.createServer({
+	key: fs.readFileSync(process.env.PRIVATE_KEY_CERT),
+	cert: fs.readFileSync(process.env.PUBLIC_KEY_CERT),
+	ca: fs.readFileSync(process.env.CA_KEY_CERT)
+}, app).listen(portHttps, () => console.log('Log -> listen in 0.0.0.0:%d', portHttps));
