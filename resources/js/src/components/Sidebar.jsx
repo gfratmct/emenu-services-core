@@ -8,7 +8,7 @@ const Sidebar = () => {
 
 	return (
 		<div className="sidebar">
-			<h3>DEMO DELIVERY</h3>
+			<h3>LAZWEB E-Menu</h3>
 
 			<hr/>
 

@@ -82,8 +82,7 @@ const AdminPanel = () => {
 
 					<div className="row">
 						<div className="col-md-9">
-							<label htmlFor="notetext">Nota</label>
-							<input type="text" maxLength="225" className="form-control" name="notetext" id="notetext" onChange={(e) => setNotetext(e.target.value)} />
+							<input type="text" maxLength="225" placeholder="Scrivi qui la tua nota..." className="form-control" name="notetext" id="notetext" onChange={(e) => setNotetext(e.target.value)} />
 						</div>
 						<div className="col-md-3">
 							<label htmlFor="">&nbsp;</label>

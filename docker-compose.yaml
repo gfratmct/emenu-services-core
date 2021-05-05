@@ -1,7 +1,7 @@
 services:
   digital-menu-backend:
     container_name: digital-menu-backend
-    image: xjabr/digital-menu-backend
+    image: lazweb/digital-menu-backend
     restart: always
     environment:
       NODE_ENV: production
