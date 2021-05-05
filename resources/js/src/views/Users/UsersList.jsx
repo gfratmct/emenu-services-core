@@ -32,7 +32,7 @@ const UsersList = () => {
 					<tr key={item._id}>
 						<td>
 							<NavLink to={'/admin/users/edit/' + item._id} className="btn btn-primary"><FontAwesomeIcon icon={faEdit} /></NavLink>
-							<NavLink style={{ marginLeft: 10 }} to={'/api/admin/user/delete/' + item._id} className="btn btn-danger"><FontAwesomeIcon icon={faTrash} /></NavLink>
+							<a style={{ marginLeft: 10 }} href={'/api/admin/user/delete/' + item._id} className="btn btn-danger"><FontAwesomeIcon icon={faTrash} /></a>
 							</td>
 						<td>{item.name}</td>
 						<td>{item.surname}</td>

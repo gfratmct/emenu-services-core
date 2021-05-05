@@ -16,6 +16,6 @@ router.get('/user/all', errorMiddleware(authed), errorMiddleware(user.getUsers))
 router.get('/user/single/:id', errorMiddleware(authed), errorMiddleware(user.singleUser));
 router.post('/user/add', errorMiddleware(authed), errorMiddleware(user.createUser));
 router.post('/user/edit/:id', errorMiddleware(authed), errorMiddleware(user.editUser));
-router.post('/user/delete/:id', errorMiddleware(authed), errorMiddleware(user.deleteUser));
+router.get('/user/delete/:id', errorMiddleware(authed), errorMiddleware(user.deleteUser));
 
 module.exports = router;
