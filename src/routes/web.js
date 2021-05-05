@@ -71,8 +71,20 @@ const PanelRoutes = {
     res.render('home', { csrf: '', namePage: 'Servizi' });
   },
 
+	users: async (req, res) => {
+    res.render('home', { csrf: '', namePage: 'Servizi' });
+  },
+
+	userAdd: async (req, res) => {
+    res.render('home', { csrf: '', namePage: 'Servizi' });
+  },
+
+	userEdit: async (req, res) => {
+    res.render('home', { csrf: '', namePage: 'Servizi' });
+  },
+
 	auth: async (req, res) => {
-		res.send({ id: req.session._id ? req.session._id : false });
+		res.send({ id: req.session._id ? req.session._id : false, data: req.session._id ? req.session : null  });
 	}
 }
 
@@ -93,9 +105,8 @@ router.get('/categories', errorMiddleware(authed), errorMiddleware(PanelRoutes.c
 router.get('/services', errorMiddleware(authed), errorMiddleware(PanelRoutes.services));
 
 // staff
-router.get('/admin', errorMiddleware(authedAdmin), errorMiddleware(PanelRoutes.login));
-router.get('/admin/users', errorMiddleware(authedAdmin), errorMiddleware(PanelRoutes.login));
-router.get('/admin/users/add', errorMiddleware(authedAdmin), errorMiddleware(PanelRoutes.login));
-router.get('/admin/users/edit/:id', errorMiddleware(authedAdmin), errorMiddleware(PanelRoutes.login));
+router.get('/admin/users', errorMiddleware(authedAdmin), errorMiddleware(PanelRoutes.users));
+router.get('/admin/users/add', errorMiddleware(authedAdmin), errorMiddleware(PanelRoutes.userAdd));
+router.get('/admin/users/edit/:id', errorMiddleware(authedAdmin), errorMiddleware(PanelRoutes.userEdit));
 
 module.exports = router;

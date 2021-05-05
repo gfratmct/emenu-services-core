@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from "react";
-import ReactDOM from "react-dom";
+import React, { useState } from "react";
 import { BrowserRouter, Route, Switch } from "react-router-dom";
-import axios from 'axios';
+import { useAuth } from './contexts/AuthContext';
 
 // components
 import Sidebar from './components/Sidebar';
@@ -28,21 +27,17 @@ import EditTable from './views/Tables/EditTable';
 import CategoriesPanel from "./views/CategoriesPanel";
 import ServicesPanel from "./views/ServicesPanel";
 
-const App = () => {
-	const [auth, setAuth] = useState(null);
+// users
+import UsersList from './views/Users/UsersList';
+import UserAdd from './views/Users/UserAdd';
 
-	useEffect(() => {
-		const call = async () => {
-			const { data } = await axios.get('/auth');
-			setAuth(data.id !== false);
-		}
-		call();
-	}, []);
+const RouteApp = () => {
+	const { isAuth, isAdmin } = useAuth();
 
 	return (
 		<div className="router-pages">
 			<BrowserRouter>
-				{auth === true && auth !== null ?
+				{isAuth ?
 					<div className="wrapper-main-page">
 						<section className="sidebar-wrapper">
 							<Sidebar />
@@ -64,6 +59,16 @@ const App = () => {
 
 								<Route exact path="/categories" component={CategoriesPanel} />
 								<Route exact path="/services" component={ServicesPanel} />
+
+
+								{
+									isAdmin ?
+									<Switch>
+										<Route exact path="/admin/users" component={UsersList} />
+										<Route exact path="/admin/users/add" component={UserAdd} />
+									</Switch>
+									: null
+								}
 							</Switch>
 						</section>
 					</div>
@@ -77,8 +82,4 @@ const App = () => {
 	);
 }
 
-if (document.getElementById("root")) {
-	ReactDOM.render(<App />, document.getElementById("root"));
-}
-
-export default App;
+export default RouteApp;

@@ -12,10 +12,10 @@ const { UserController } = require('../../../controllers/users-controller');
 const user = new UserController();
 
 //todo add csrfProtection
-router.get('/user/all', csrfProtection, errorMiddleware(authed), errorMiddleware(user.getUsers));
-router.get('/user/single/:id', csrfProtection, errorMiddleware(authed), errorMiddleware(user.singleUser));
-router.post('/user/add', csrfProtection, errorMiddleware(authed), errorMiddleware(user.createUser));
-router.post('/user/edit/:id', csrfProtection, errorMiddleware(authed), errorMiddleware(user.editUser));
-router.post('/user/delete/:id', csrfProtection, errorMiddleware(authed), errorMiddleware(user.deleteUser));
+router.get('/user/all', errorMiddleware(authed), errorMiddleware(user.getUsers));
+router.get('/user/single/:id', errorMiddleware(authed), errorMiddleware(user.singleUser));
+router.post('/user/add', errorMiddleware(authed), errorMiddleware(user.createUser));
+router.post('/user/edit/:id', errorMiddleware(authed), errorMiddleware(user.editUser));
+router.post('/user/delete/:id', errorMiddleware(authed), errorMiddleware(user.deleteUser));
 
 module.exports = router;

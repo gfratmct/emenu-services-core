@@ -1,11 +1,9 @@
 import React from "react";
 import { NavLink } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 
 const Sidebar = () => {
-	const handleFixPhone = () => {
-		$('.navbar').toggleClass('xjabr-bg-dark')
-	}
-
+	const { isAdmin } = useAuth();
 	return (
 		<div className="sidebar">
 			<h3>LAZWEB E-Menu</h3>
@@ -31,6 +29,17 @@ const Sidebar = () => {
 				<li className="sidebar-item">
 					<NavLink to="/services">Servizi</NavLink>
 				</li>
+
+				<hr/>
+
+				{
+					isAdmin ?
+						<li className="sidebar-item">
+							<NavLink to="/admin/users">Utenti</NavLink>
+						</li>
+
+					: null
+				}
 			</ul>
 		</div>
 	);

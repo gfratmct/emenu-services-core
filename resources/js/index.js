@@ -1,1 +1,1 @@
-require('./src/App');
+require('./src/index.jsx');

@@ -8,10 +8,6 @@ const authMiddleware = {
     }
 
 		if (opts.admin) {
-			console.log(req.session)
-			console.log(!req.session.isAdmin)
-			console.log(!req.session._id)
-			
 			if (!req.session._id) {
 				return res.redirect('/login');
 			}
@@ -40,11 +36,6 @@ const authMiddleware = {
       //   const result = await UserColl.find({ token: req.headers.apitoken });
       //   assertExposable(!(result.length < 1), 'org_not_found');
       // }
-    }
-
-    if (opts.admin) {
-      const user = await UserColl.find({ _id: req.session._id });
-      assertExposable(!user.isAdmin, 'access_denied');
     }
 
     next();
