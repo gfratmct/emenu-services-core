@@ -20,7 +20,7 @@ const ListTables = () => {
 					<tr key={index}>
 						<td>
 							<NavLink to={'/tables/edit/' + item._id} className="btn btn-primary"><FontAwesomeIcon icon={faEdit} /></NavLink>
-							<NavLink style={{ marginLeft: 10 }} to={'/api/tables/remove/' + item._id} className="btn btn-danger"><FontAwesomeIcon icon={faTrash} /></NavLink>
+							<a style={{ marginLeft: 10 }} href={'/api/tables/remove/' + item._id} className="btn btn-danger"><FontAwesomeIcon icon={faTrash} /></a>
 						</td>
 						<td>{item.name}</td>
 						<td>{item.access_code}</td>

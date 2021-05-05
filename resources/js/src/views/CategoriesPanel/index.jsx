@@ -20,9 +20,9 @@ const CategoriesPanel = () => {
 					<div key={index} className="col-md-3" style={{ marginTop: 10 }}>
 						<div className="card-category">
 							<p>{item.name}</p>
-							<NavLink to={'/api/categories/remove/' + item._id}>
+							<a href={'/api/categories/remove/' + item._id}>
 								<i className="fas fa-times"></i>
-							</NavLink>
+							</a>
 						</div>
 					</div>
 				);

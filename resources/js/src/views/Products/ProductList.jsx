@@ -32,7 +32,7 @@ const ProductList = () => {
 					<tr key={item._id}>
 						<td>
 							<NavLink to={'/products/edit/' + item._id} className="btn btn-primary"><FontAwesomeIcon icon={faEdit} /></NavLink>
-							<NavLink style={{ marginLeft: 10 }} to={'/api/products/remove/' + item._id} className="btn btn-danger"><FontAwesomeIcon icon={faTrash} /></NavLink>
+							<a style={{ marginLeft: 10 }} href={'/api/products/remove/' + item._id} className="btn btn-danger"><FontAwesomeIcon icon={faTrash} /></a>
 							</td>
 						<td>{item.name}</td>
 						<td>&euro; {parseFloat(item.price).toFixed(2)}</td>
