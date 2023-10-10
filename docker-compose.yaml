@@ -1,20 +1,23 @@
+version: "3.8"
+
 services:
-  digital-menu-backend:
-    container_name: digital-menu-backend
-    image: lazweb/digital-menu-backend
-    restart: always
-    environment:
-      NODE_ENV: production
-      PORT: 5000
-      MONGO_URL: mongodb://127.0.0.1:27017/dmb
-    build: .
-    ports:
-      - 5000:5000
-    links:
-      - mongodb
-  mongodb:
+  mongo:
     image: mongo
-    volumes:
-      - ./data:/data/db
+    restart: always
     ports:
       - 27017:27017
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+    volumes:
+      - db:/data/db
+
+  express:
+    build: .
+    restart: always
+    ports:
+     - 5000:5000
+    depends_on:
+      - mongo
+    stdin_open: true
+    tty: true

@@ -1,13 +1,15 @@
-FROM node:latest
+FROM node:18.18.0
 
-WORKDIR /usr/src/app
+RUN npm install -g yarn
 
-ENV MONGO_URL=mongodb+srv://digital-menu-db-admin:8rN2uOKQf4QPa2Wg@digital-menu-db.1vhs4.mongodb.net/digital-menu-db
+ADD package.json .
+RUN yarn install
 
-COPY package.json ./
-RUN npm install
+ADD . .
 
-ADD . ./
+ENV NODE_ENV=production
+ENV PORT=5000
+ENV MONGO_URL=mongodb://root:example@127.0.0.1:27017/emnue-core-services
 
 EXPOSE 5000
-CMD [ "node", "src/app.js" ]
+CMD [ "yarn", "run", "start" ]
