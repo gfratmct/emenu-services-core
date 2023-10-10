@@ -1,1 +1,0 @@
-module.exports.routerUsers = require('./users')
