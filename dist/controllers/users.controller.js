@@ -19,6 +19,7 @@ const users_service_1 = require("../services/users.service");
 const auth_decorator_1 = require("../decorators/auth.decorator");
 const user_entity_1 = require("../entities/user.entity");
 const responses_1 = require("../utils/responses");
+const swagger_1 = require("@nestjs/swagger");
 let UsersController = class UsersController {
     constructor(usersService) {
         this.usersService = usersService;
@@ -26,31 +27,32 @@ let UsersController = class UsersController {
     async me(req) {
         return (0, responses_1.successResponse)(req.user);
     }
-    async create(body) {
-        const result = await this.usersService.create(body);
+    async create(body, req) {
+        const result = await this.usersService.create(req.user.organization, body);
         delete result.password;
         return (0, responses_1.successResponse)(result);
     }
-    async list() {
-        const result = await this.usersService.list();
+    async list(req) {
+        const result = await this.usersService.list(req.user.organization);
         return (0, responses_1.successResponse)(result);
     }
     async single(req, id) {
-        const result = await this.usersService.single(id);
+        const result = await this.usersService.single(req.user.organization, id);
         return (0, responses_1.successResponse)(result);
     }
     async update(req, id, body) {
-        const result = await this.usersService.update(id, body);
+        const result = await this.usersService.update(req.user.organization, id, body);
         return (0, responses_1.successResponse)(result);
     }
     async delete(req, id) {
-        const result = await this.usersService.delete(id);
+        const result = await this.usersService.delete(req.user.organization, id);
         return (0, responses_1.successResponse)(result);
     }
 };
 exports.UsersController = UsersController;
 __decorate([
     (0, auth_decorator_1.Authenticated)(),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.Get)('/me'),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
@@ -58,22 +60,29 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], UsersController.prototype, "me", null);
 __decorate([
+    (0, auth_decorator_1.Authenticated)(),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, auth_decorator_1.Roles)(user_entity_1.UserRole.ADMIN),
     (0, common_1.Post)('/create'),
     __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [user_entity_1.CreateUserDto]),
+    __metadata("design:paramtypes", [user_entity_1.CreateUserDto, Object]),
     __metadata("design:returntype", Promise)
 ], UsersController.prototype, "create", null);
 __decorate([
     (0, auth_decorator_1.Authenticated)(),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, auth_decorator_1.Roles)(user_entity_1.UserRole.ADMIN),
     (0, common_1.Get)('/list'),
+    __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], UsersController.prototype, "list", null);
 __decorate([
     (0, auth_decorator_1.Authenticated)(),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, auth_decorator_1.Roles)(user_entity_1.UserRole.ADMIN),
     (0, common_1.Get)('/single/:id'),
     __param(0, (0, common_1.Req)()),
@@ -84,6 +93,7 @@ __decorate([
 ], UsersController.prototype, "single", null);
 __decorate([
     (0, auth_decorator_1.Authenticated)(),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, auth_decorator_1.Roles)(user_entity_1.UserRole.ADMIN),
     (0, common_1.Patch)('/single/:id'),
     __param(0, (0, common_1.Req)()),
@@ -95,6 +105,7 @@ __decorate([
 ], UsersController.prototype, "update", null);
 __decorate([
     (0, auth_decorator_1.Authenticated)(),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, auth_decorator_1.Roles)(user_entity_1.UserRole.ADMIN),
     (0, common_1.Delete)('/single/:id'),
     __param(0, (0, common_1.Req)()),

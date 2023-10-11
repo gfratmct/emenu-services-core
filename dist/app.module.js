@@ -11,6 +11,7 @@ const common_1 = require("@nestjs/common");
 const database_1 = require("./config/database");
 const auth_module_1 = require("./modules/auth.module");
 const users_module_1 = require("./modules/users.module");
+const organizations_module_1 = require("./modules/organizations.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -19,7 +20,8 @@ exports.AppModule = AppModule = __decorate([
         imports: [
             (0, database_1.getDatabaseConfig)(),
             auth_module_1.AuthModule,
-            users_module_1.UsersModule
+            organizations_module_1.OrganizationsModule,
+            users_module_1.UsersModule,
         ],
         controllers: [],
         providers: [],

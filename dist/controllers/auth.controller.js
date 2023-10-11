@@ -23,7 +23,7 @@ let AuthController = class AuthController {
         this.authService = authService;
     }
     async login(body) {
-        const result = await this.authService.validateUser(body.username, body.password);
+        const result = await this.authService.validateUser(body.email, body.password);
         if (!result) {
             throw new common_1.UnauthorizedException();
         }

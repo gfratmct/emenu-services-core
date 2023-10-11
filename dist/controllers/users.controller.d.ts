@@ -7,11 +7,11 @@ export declare class UsersController {
         ok: boolean;
         results: any;
     }>;
-    create(body: CreateUserDto): Promise<{
+    create(body: CreateUserDto, req: any): Promise<{
         ok: boolean;
         results: any;
     }>;
-    list(): Promise<{
+    list(req: any): Promise<{
         ok: boolean;
         results: any;
     }>;

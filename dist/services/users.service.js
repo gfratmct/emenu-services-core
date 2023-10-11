@@ -22,10 +22,17 @@ let UsersService = class UsersService {
     constructor(userRepository) {
         this.userRepository = userRepository;
     }
-    async list() {
-        return await this.userRepository.find();
+    async list(organization) {
+        return await this.userRepository.find({
+            where: {
+                organization: organization
+            },
+            relations: {
+                organization: true
+            }
+        });
     }
-    async create(data) {
+    async signup(data, organization) {
         const email = await this.userRepository.findOne({
             where: { email: data.email },
         });
@@ -34,24 +41,38 @@ let UsersService = class UsersService {
         data.password = await bcrypt.hash(data.password, 10);
         return await this.userRepository.save({
             ...data,
+            organization: organization,
             role: user_entity_1.UserRole.ADMIN,
-            status: 0,
+            status: 0
         });
     }
-    async single(id) {
-        const result = await this.userRepository.findOne({ where: { id } });
+    async create(org, data) {
+        const email = await this.userRepository.findOne({
+            where: { email: data.email },
+        });
+        if (email)
+            throw new common_1.BadRequestException('Email already used');
+        data.password = await bcrypt.hash(data.password, 10);
+        return await this.userRepository.save({
+            ...data,
+            organization: org,
+            status: 1,
+        });
+    }
+    async single(org, id) {
+        const result = await this.userRepository.findOne({ where: { organization: org, id }, relations: { organization: true } });
         if (result === null)
             throw new common_1.NotFoundException('User not found');
         delete result.password;
         return result;
     }
-    async update(id, data) {
-        if (await this.single(id) === null)
+    async update(org, id, data) {
+        if (await this.single(org, id) === null)
             throw new common_1.NotFoundException('User not found');
         return await this.userRepository.update(id, data);
     }
-    async delete(id) {
-        if (await this.single(id) === null)
+    async delete(org, id) {
+        if (await this.single(org, id) === null)
             throw new common_1.NotFoundException('User not found');
         return await this.userRepository.delete(id);
     }

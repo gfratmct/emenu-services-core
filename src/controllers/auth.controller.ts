@@ -13,7 +13,7 @@ export class AuthController {
 
   @Post('login')
   async login(@Body() body: LoginUserDto) {
-    const result = await this.authService.validateUser(body.username, body.password);
+    const result = await this.authService.validateUser(body.email, body.password);
     
     if (!result) {
       throw new UnauthorizedException();

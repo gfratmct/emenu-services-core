@@ -23,10 +23,16 @@ export declare class CreateUserDto {
 export declare class UpdateUserDto {
     firstName: string;
     lastName: string;
-    username: string;
+    email: string;
     role: UserRole;
 }
 export declare class LoginUserDto {
-    username: string;
+    email: string;
+    password: string;
+}
+export declare class SignUserDto {
+    firstName: string;
+    lastName: string;
+    email: string;
     password: string;
 }

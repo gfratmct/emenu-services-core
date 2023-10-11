@@ -9,11 +9,12 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.LoginUserDto = exports.UpdateUserDto = exports.CreateUserDto = exports.User = exports.UserRole = void 0;
+exports.SignUserDto = exports.LoginUserDto = exports.UpdateUserDto = exports.CreateUserDto = exports.User = exports.UserRole = void 0;
 const uuid_1 = require("uuid");
 const typeorm_1 = require("typeorm");
 const class_validator_1 = require("class-validator");
 const organization_entity_1 = require("./organization.entity");
+const swagger_1 = require("@nestjs/swagger");
 var UserRole;
 (function (UserRole) {
     UserRole["ADMIN"] = "ADMIN";
@@ -66,22 +67,27 @@ class CreateUserDto {
 exports.CreateUserDto = CreateUserDto;
 __decorate([
     (0, class_validator_1.MaxLength)(50),
+    (0, swagger_1.ApiProperty)(),
     __metadata("design:type", String)
 ], CreateUserDto.prototype, "firstName", void 0);
 __decorate([
     (0, class_validator_1.MaxLength)(50),
+    (0, swagger_1.ApiProperty)(),
     __metadata("design:type", String)
 ], CreateUserDto.prototype, "lastName", void 0);
 __decorate([
     (0, class_validator_1.MaxLength)(50),
+    (0, swagger_1.ApiProperty)(),
     __metadata("design:type", String)
 ], CreateUserDto.prototype, "email", void 0);
 __decorate([
     (0, class_validator_1.IsNotEmpty)(),
+    (0, swagger_1.ApiProperty)(),
     __metadata("design:type", String)
 ], CreateUserDto.prototype, "role", void 0);
 __decorate([
     (0, class_validator_1.IsNotEmpty)(),
+    (0, swagger_1.ApiProperty)(),
     __metadata("design:type", String)
 ], CreateUserDto.prototype, "password", void 0);
 class UpdateUserDto {
@@ -89,18 +95,22 @@ class UpdateUserDto {
 exports.UpdateUserDto = UpdateUserDto;
 __decorate([
     (0, class_validator_1.MaxLength)(50),
+    (0, swagger_1.ApiProperty)(),
     __metadata("design:type", String)
 ], UpdateUserDto.prototype, "firstName", void 0);
 __decorate([
     (0, class_validator_1.MaxLength)(50),
+    (0, swagger_1.ApiProperty)(),
     __metadata("design:type", String)
 ], UpdateUserDto.prototype, "lastName", void 0);
 __decorate([
     (0, class_validator_1.MaxLength)(50),
+    (0, swagger_1.ApiProperty)(),
     __metadata("design:type", String)
-], UpdateUserDto.prototype, "username", void 0);
+], UpdateUserDto.prototype, "email", void 0);
 __decorate([
     (0, class_validator_1.IsNotEmpty)(),
+    (0, swagger_1.ApiProperty)(),
     __metadata("design:type", String)
 ], UpdateUserDto.prototype, "role", void 0);
 class LoginUserDto {
@@ -108,10 +118,39 @@ class LoginUserDto {
 exports.LoginUserDto = LoginUserDto;
 __decorate([
     (0, class_validator_1.IsNotEmpty)(),
+    (0, swagger_1.ApiProperty)(),
     __metadata("design:type", String)
-], LoginUserDto.prototype, "username", void 0);
+], LoginUserDto.prototype, "email", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], LoginUserDto.prototype, "password", void 0);
+class SignUserDto {
+}
+exports.SignUserDto = SignUserDto;
+__decorate([
+    (0, class_validator_1.MaxLength)(50),
+    (0, class_validator_1.IsNotEmpty)(),
+    (0, swagger_1.ApiProperty)(),
+    __metadata("design:type", String)
+], SignUserDto.prototype, "firstName", void 0);
+__decorate([
+    (0, class_validator_1.MaxLength)(50),
+    (0, class_validator_1.IsNotEmpty)(),
+    (0, swagger_1.ApiProperty)(),
+    __metadata("design:type", String)
+], SignUserDto.prototype, "lastName", void 0);
+__decorate([
+    (0, class_validator_1.MaxLength)(50),
+    (0, class_validator_1.IsNotEmpty)(),
+    (0, swagger_1.ApiProperty)(),
+    __metadata("design:type", String)
+], SignUserDto.prototype, "email", void 0);
+__decorate([
+    (0, class_validator_1.MaxLength)(50),
+    (0, class_validator_1.IsNotEmpty)(),
+    (0, swagger_1.ApiProperty)(),
+    __metadata("design:type", String)
+], SignUserDto.prototype, "password", void 0);
 //# sourceMappingURL=user.entity.js.map
