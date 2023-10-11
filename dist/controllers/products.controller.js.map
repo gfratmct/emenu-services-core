@@ -1,1 +1,0 @@
-{"version":3,"file":"products.controller.js","sourceRoot":"","sources":["../../src/controllers/products.controller.ts"],"names":[],"mappings":";;;;;;;;;;;;AAAA,+DAA6D;AAI7D,mEAAgE;AAGzD,IAAM,kBAAkB,GAAxB,MAAM,kBAAkB;IAC7B,YACU,cAA+B;QAA/B,mBAAc,GAAd,cAAc,CAAiB;IACtC,CAAC;CACL,CAAA;AAJY,gDAAkB;6BAAlB,kBAAkB;IAD9B,IAAA,6BAAa,EAAC,UAAU,CAAC;qCAGE,kCAAe;GAF9B,kBAAkB,CAI9B"}
