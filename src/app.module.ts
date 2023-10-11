@@ -4,6 +4,8 @@ import { getDatabaseConfig } from './config/database';
 import { AuthModule } from './modules/auth.module';
 import { UsersModule } from './modules/users.module';
 import { OrganizationsModule } from './modules/organizations.module';
+import { MenusModule } from './modules/menus.module';
+import { ProductsModule } from './modules/products.module';
 
 @Module({
   imports: [
@@ -11,6 +13,8 @@ import { OrganizationsModule } from './modules/organizations.module';
 		AuthModule,
 		OrganizationsModule,
 		UsersModule,
+		MenusModule,
+		ProductsModule
 	],
   controllers: [],
   providers: [],

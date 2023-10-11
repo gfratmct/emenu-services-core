@@ -12,6 +12,8 @@ const database_1 = require("./config/database");
 const auth_module_1 = require("./modules/auth.module");
 const users_module_1 = require("./modules/users.module");
 const organizations_module_1 = require("./modules/organizations.module");
+const menus_module_1 = require("./modules/menus.module");
+const products_module_1 = require("./modules/products.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -22,6 +24,8 @@ exports.AppModule = AppModule = __decorate([
             auth_module_1.AuthModule,
             organizations_module_1.OrganizationsModule,
             users_module_1.UsersModule,
+            menus_module_1.MenusModule,
+            products_module_1.ProductsModule
         ],
         controllers: [],
         providers: [],

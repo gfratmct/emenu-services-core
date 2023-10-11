@@ -12,10 +12,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateOrganizationDto = exports.CreateOrganizationDto = exports.Organization = exports.OrganizationStatus = void 0;
 const uuid_1 = require("uuid");
 const typeorm_1 = require("typeorm");
+const swagger_1 = require("@nestjs/swagger");
+const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const user_entity_1 = require("./user.entity");
-const class_transformer_1 = require("class-transformer");
-const swagger_1 = require("@nestjs/swagger");
 var OrganizationStatus;
 (function (OrganizationStatus) {
     OrganizationStatus[OrganizationStatus["PENDING"] = 0] = "PENDING";
