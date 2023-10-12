@@ -6,6 +6,7 @@ import { UsersModule } from './modules/users.module';
 import { OrganizationsModule } from './modules/organizations.module';
 import { MenusModule } from './modules/menus.module';
 import { ProductsModule } from './modules/products.module';
+import { SectionsModule } from './modules/sections.module';
 
 @Module({
   imports: [
@@ -13,8 +14,9 @@ import { ProductsModule } from './modules/products.module';
 		AuthModule,
 		OrganizationsModule,
 		UsersModule,
+		ProductsModule,
 		MenusModule,
-		ProductsModule
+		SectionsModule
 	],
   controllers: [],
   providers: [],

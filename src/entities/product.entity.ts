@@ -1,8 +1,10 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { v4 as uuid } from 'uuid';
 
 import { MenuSection } from './menu.entity';
 import { Organization } from './organization.entity';
+import { IsBoolean, IsNotEmpty, IsNumber, IsOptional, Max, MaxLength, Min } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export enum ProductType {
 	INGREDIENT = 0,
@@ -25,16 +27,16 @@ export class Product {
 	@Column({})
 	name: string;
 
-	@Column({ nullable: true, default: null })
+	@Column({ nullable: true, default: 0 })
 	nutritionProtein: number;
 
-	@Column({ nullable: true, default: null })
+	@Column({ nullable: true, default: 0 })
 	nutritionFiber: number;
 
-	@Column({ nullable: true, default: null })
+	@Column({ nullable: true, default: 0 })
 	nutritionFat: number;
 
-	@Column({ nullable: true, default: null })
+	@Column({ nullable: true, default: 0 })
 	nutritionCalories: number;
 
 	@Column({})
@@ -61,6 +63,69 @@ export class Product {
 	@Column({ nullable: false, default: false })
 	type: ProductType.FULL;
 
-	@ManyToOne(() => MenuSection, m => m.id, { eager: false })
-	menus: MenuSection[];
+	@ManyToMany(type => MenuSection, section => section.products)
+	sections: MenuSection[];
+}
+
+export class ProductDto {
+	@MaxLength(50)
+	@ApiProperty()
+	name: string;
+
+	@IsOptional()
+	@IsNumber()
+	@ApiProperty()
+	nutritionProtein: number;
+
+	@IsOptional()
+	@IsNumber()
+	@ApiProperty()
+	nutritionFiber: number;
+
+	@IsOptional()
+	@IsNumber()
+	@ApiProperty()
+	nutritionFat: number;
+
+	@IsOptional()
+	@IsNumber()
+	@ApiProperty()
+	nutritionCalories: number;
+
+	@MaxLength(500)
+	@ApiProperty()
+	description: string;
+
+	@MaxLength(500)
+	@IsOptional()
+	@ApiProperty()
+	informations: string;
+
+	@MaxLength(500)
+	@ApiProperty()
+	ingredients: string;
+
+	@IsNumber()
+	@ApiProperty()
+	price: number;
+
+	@IsNumber()
+	@ApiProperty()
+	vegan: number;
+
+	@IsNumber()
+	@ApiProperty()
+	gluten: number;
+
+	@IsNumber()
+	@Min(0)
+	@Max(3)
+	@ApiProperty()
+	spicy: number;
+
+	@IsNotEmpty()
+	@ApiProperty()
+	type: ProductType.FULL;
+
+	sections: MenuSection[];
 }

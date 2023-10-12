@@ -1,29 +1,34 @@
 import {
 	BadRequestException,
+	Inject,
 	Injectable,
 	NotFoundException,
+	Scope,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { REQUEST } from '@nestjs/core';
 import * as bcrypt from 'bcrypt';
 import { Repository } from 'typeorm';
 
 import { Organization } from 'src/entities/organization.entity';
 import { CreateUserDto, SignUserDto, UpdateUserDto, User, UserRole } from 'src/entities/user.entity';
+import { IRequest } from 'src/interfaces';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class UsersService {
 	constructor(
-		@InjectRepository(User) private userRepository: Repository<User>
-	) { }
+		@InjectRepository(User) private userRepository: Repository<User>,
+		@Inject(REQUEST) private readonly request: IRequest
+		) { }
 
 	/**
 	 * It returns a list of all users in the database
 	 * @returns An array of users
 	 */
-	async list(organization): Promise<User[]> {
+	async list(): Promise<User[]> {
 		return await this.userRepository.find({
 			where: {
-				organization: organization
+				organization: this.request.user.organization
 			},
 			relations: {
 				organization: true
@@ -64,7 +69,7 @@ export class UsersService {
 	 * @param {CreateUserDto} data - CreateUserDto
 	 * @returns The user object
 	 */
-	async create(org, data: CreateUserDto): Promise<User> {
+	async create(data: CreateUserDto): Promise<User> {
 		// validate duplicates
 		const email = await this.userRepository.findOne({
 			where: { email: data.email },
@@ -78,26 +83,26 @@ export class UsersService {
 		// save and return user
 		return await this.userRepository.save({
 			...data,
-			organization: org,
+			organization: this.request.user.organization,
 			status: 1,
 		});
 	}
 
-	async single(org, id: number): Promise<User> {
-		const result = await this.userRepository.findOne({ where: { organization: org, id }, relations: { organization: true } });
+	async single(id: number): Promise<User> {
+		const result = await this.userRepository.findOne({ where: { organization: this.request.user.organization, id }, relations: { organization: true } });
 		if (result === null) throw new NotFoundException('User not found');
 
 		delete result.password;
 		return result;
 	}
 
-	async update(org, id: number, data: UpdateUserDto | any): Promise<any> {
-		if (await this.single(org, id) === null) throw new NotFoundException('User not found');
+	async update(id: number, data: UpdateUserDto | any): Promise<any> {
+		if (await this.single(id) === null) throw new NotFoundException('User not found');
 		return await this.userRepository.update(id, data);
 	}
 
-	async delete(org, id: number): Promise<any> {
-		if (await this.single(org, id) === null) throw new NotFoundException('User not found');
+	async delete(id: number): Promise<any> {
+		if (await this.single(id) === null) throw new NotFoundException('User not found');
 		return await this.userRepository.delete(id);
 	}
 }
