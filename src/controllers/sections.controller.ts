@@ -63,9 +63,18 @@ export class SectionsController {
 	@Authenticated()
 	@Roles(UserRole.ADMIN)
 	@ApiBearerAuth()
-	@Post("/add-product/:menuSectionId/:productId")
+	@Post("/product/:menuSectionId/:productId")
 	async addProduct(@Param('menuSectionId') menuSectionId, @Param('productId') productId) {
 		const result = await this.sectionsService.addProduct(menuSectionId, productId);
+		return successResponse(result);
+	}
+
+	@Authenticated()
+	@Roles(UserRole.ADMIN)
+	@ApiBearerAuth()
+	@Delete("/product/:menuSectionId/:productId")
+	async removeProduct(@Param('menuSectionId') menuSectionId, @Param('productId') productId) {
+		const result = await this.sectionsService.removeProduct(menuSectionId, productId);
 		return successResponse(result);
 	}
 }

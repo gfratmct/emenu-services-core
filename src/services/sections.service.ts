@@ -81,4 +81,20 @@ export class SectionsService {
     section.products = [...section.products, product];
     return this.menuSectionRepository.save(section);
   }
+
+	async removeProduct(menuSectionId: number, productId: number) {
+		const product = await this.productService.single(productId);
+    const section = await this.single(menuSectionId);
+
+    if (!section) {
+      throw new NotFoundException('Section not found');
+    }
+
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+		section.products = section.products.filter(p => p.id !== product.id)
+    return this.menuSectionRepository.save(section);
+	}
 }
