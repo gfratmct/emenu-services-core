@@ -1,9 +1,9 @@
+import { IsNotEmpty, MaxLength } from 'class-validator';
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { v4 as uuid } from 'uuid';
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from 'typeorm';
-import { IsEmail, IsNotEmpty, Allow, MaxLength, IsPhoneNumber, IsBoolean, IsNumber } from 'class-validator';
 
-import { Organization } from './organization.entity';
 import { ApiProperty } from '@nestjs/swagger';
+import { Organization } from './organization.entity';
 
 export enum UserRole {
   ADMIN = 'ADMIN'
@@ -33,7 +33,7 @@ export class User {
 	@Column({ unique: true })
   email: string;
 
-	@Column()
+	@Column({ select: false })
   password: string;
 
   @Column({ default: true })

@@ -1,14 +1,14 @@
-import * as bcrypt from 'bcrypt';
 import {
 	BadRequestException,
 	Injectable,
 	NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import * as bcrypt from 'bcrypt';
 import { Repository } from 'typeorm';
 
-import { User, CreateUserDto, UpdateUserDto, UserRole, SignUserDto } from 'src/entities/user.entity';
 import { Organization } from 'src/entities/organization.entity';
+import { CreateUserDto, SignUserDto, UpdateUserDto, User, UserRole } from 'src/entities/user.entity';
 
 @Injectable()
 export class UsersService {

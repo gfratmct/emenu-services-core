@@ -1,4 +1,5 @@
 export default {
 	debug: true,
-	secret: 'secret'
+	secret: 'secret',
+	port: 5001
 }

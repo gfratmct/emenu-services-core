@@ -1,11 +1,11 @@
-import { Body, Delete, Get, Param, Patch, Post, Put, Req } from '@nestjs/common';
+import { Body, Delete, Get, Param, Patch, Post, Req } from '@nestjs/common';
 
+import { ApiBearerAuth } from '@nestjs/swagger';
 import { ApiController } from 'src/decorators/api.decorator';
-import { UsersService } from 'src/services/users.service';
 import { Authenticated, Roles } from 'src/decorators/auth.decorator';
 import { CreateUserDto, UpdateUserDto, UserRole } from 'src/entities/user.entity';
+import { UsersService } from 'src/services/users.service';
 import { successResponse } from 'src/utils/responses';
-import { ApiBearerAuth } from '@nestjs/swagger';
 
 @ApiController('users')
 export class UsersController {

@@ -1,13 +1,13 @@
-import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import helmet from 'helmet';
 
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { GlobalExceptionFilter } from './filters/global-exception.filter';
 
-import config from 'src/config/common';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import config from 'src/config/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -46,6 +46,6 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, configSwagger);
   SwaggerModule.setup('/api/v1', app, document);
 
-  await app.listen(5000);
+  await app.listen(config.port);
 }
 bootstrap();

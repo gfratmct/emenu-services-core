@@ -1,8 +1,8 @@
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { v4 as uuid } from 'uuid';
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from 'typeorm';
 
+import { MenuSection } from './menu.entity';
 import { Organization } from './organization.entity';
-import { Menu, MenuSection } from './menu.entity';
 
 export enum ProductType {
 	INGREDIENT = 0,
@@ -43,17 +43,17 @@ export class Product {
 	@Column({ nullable: true, default: null })
 	informations: string;
 
-	@Column({ nullable: false, default: [] })
-	ingredients: string[];
+	@Column({ nullable: false, default: "" })
+	ingredients: string;
 
 	@Column({ nullable: false, default: null })
 	price: number;
 
-	@Column({ nullable: false, default: false })
-	vegan: boolean;
+	@Column({ default: 0 })
+	vegan: number;
 
-	@Column({ nullable: false, default: false })
-	gluten: boolean;
+	@Column({ default: 0 })
+	gluten: number;
 
 	@Column({ default: 0 })
 	spicy: number;
@@ -61,6 +61,6 @@ export class Product {
 	@Column({ nullable: false, default: false })
 	type: ProductType.FULL;
 
-	@ManyToOne(() => MenuSection, m => m.products, { eager: false })
+	@ManyToOne(() => MenuSection, m => m.id, { eager: false })
 	menus: MenuSection[];
 }

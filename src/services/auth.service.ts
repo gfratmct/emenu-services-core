@@ -1,13 +1,13 @@
-import * as bcrypt from 'bcrypt';
-import { randomUUID } from 'crypto';
-import { Repository } from 'typeorm';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
+import * as bcrypt from 'bcrypt';
+import { randomUUID } from 'crypto';
+import { Repository } from 'typeorm';
 
-import { User } from 'src/entities/user.entity';
-import { Session } from 'src/entities/session.entity';
 import * as moment from 'moment';
+import { Session } from 'src/entities/session.entity';
+import { User } from 'src/entities/user.entity';
 
 @Injectable()
 export class AuthService {
@@ -18,7 +18,7 @@ export class AuthService {
   ) {}
 
   async validateUser(email: string, password: string): Promise<User | null> {
-    const user = await this.userRepository.findOneBy({ email });
+		const user = await this.userRepository.createQueryBuilder().addSelect('`User`.`password` AS `User_password`').where("email = :email", { email }).getOne()
 
     if (user == null) return;
 

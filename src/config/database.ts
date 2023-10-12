@@ -1,6 +1,8 @@
 import { TypeOrmModule } from "@nestjs/typeorm";
+import { Menu, MenuSection } from "src/entities/menu.entity";
 
 import { Organization } from "src/entities/organization.entity";
+import { Product } from "src/entities/product.entity";
 import { User } from "src/entities/user.entity";
 
 require('dotenv').config()
@@ -14,7 +16,7 @@ export function getDatabaseConfig() {
     password: process.env.DB_PASS,
     database: process.env.DB_NAME,
     socketPath: process.env.DB_SOCK,
-    entities: [Organization, User],
+    entities: [Organization, User, Menu, MenuSection, Product],
     synchronize: true,
   });
 }
