@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
-import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
 
-import config from '../config/common';
-import { AuthService } from 'src/services/auth.service';
-import { AuthStrategy } from '../strategies/auth.strategy';
-import { AuthController } from '../controllers/auth.controller';
-import { UsersModule } from '../modules/users.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthService } from 'src/services/auth.service';
+import config from '../config/common';
+import { AuthController } from '../controllers/auth.controller';
 import { Session } from '../entities/session.entity';
+import { UsersModule } from '../modules/users.module';
+import { AuthStrategy } from '../strategies/auth.strategy';
 
 @Module({
   imports: [

@@ -1,8 +1,8 @@
+import { Body, Get, Param, Post, UnauthorizedException } from '@nestjs/common';
 import { ApiController } from 'src/decorators/api.decorator';
-import { Body, Get, Param, Post, Req, UnauthorizedException } from '@nestjs/common';
 
-import { AuthService } from 'src/services/auth.service';
 import { LoginUserDto } from 'src/entities/user.entity';
+import { AuthService } from 'src/services/auth.service';
 import { successResponse } from 'src/utils/responses';
 
 @ApiController('auth')

@@ -1,15 +1,14 @@
 import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-	Scope,
+	Inject,
+	Injectable,
+	NotFoundException,
+	Scope
 } from '@nestjs/common';
+import { REQUEST } from '@nestjs/core';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { Menu, MenuDto } from 'src/entities/menu.entity';
 import { IRequest } from 'src/interfaces';
-import { REQUEST } from '@nestjs/core';
+import { Repository } from 'typeorm';
 
 
 @Injectable({ scope: Scope.REQUEST })

@@ -1,8 +1,7 @@
-import { v4 as uuid } from 'uuid';
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsEmail, IsNotEmpty, MaxLength, IsPhoneNumber, IsOptional, ValidateNested } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsOptional, IsPhoneNumber, MaxLength, ValidateNested } from 'class-validator';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 import { SignUserDto } from './user.entity';
 
@@ -16,9 +15,6 @@ export enum OrganizationStatus {
 export class Organization {
   @PrimaryGeneratedColumn()
   id: number;
-
-	@Column({ unique: true, default: uuid() }) // maybe doesn't work
-	uuid: String;
 
 	@Column({ unique: true })
   email: string;

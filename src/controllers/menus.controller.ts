@@ -1,12 +1,12 @@
+import { Body, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { ApiController } from 'src/decorators/api.decorator';
-import { Body, Delete, Get, Param, Patch, Post, Req, UnauthorizedException } from '@nestjs/common';
 
-import { successResponse } from 'src/utils/responses';
-import { MenusService } from 'src/services/menus.service';
-import { Authenticated, Roles } from 'src/decorators/auth.decorator';
-import { UserRole } from 'src/entities/user.entity';
 import { ApiBearerAuth } from '@nestjs/swagger';
+import { Authenticated, Roles } from 'src/decorators/auth.decorator';
 import { MenuDto } from 'src/entities/menu.entity';
+import { UserRole } from 'src/entities/user.entity';
+import { MenusService } from 'src/services/menus.service';
+import { successResponse } from 'src/utils/responses';
 
 @ApiController('menus')
 export class MenusController {

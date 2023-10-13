@@ -1,19 +1,15 @@
-import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
-import { v4 as uuid } from 'uuid';
+import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
-import { Organization } from './organization.entity';
-import { Product, ProductDto } from './product.entity';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsOptional, MaxLength } from 'class-validator';
+import { Organization } from './organization.entity';
+import { Product, ProductDto } from './product.entity';
 
 
 @Entity()
 export class Menu {
 	@PrimaryGeneratedColumn()
 	id: number;
-
-	@Column({ unique: true, default: uuid() })
-	uuid: string;
 
 	@ManyToOne(() => Organization, (org) => org.id, { cascade: true })
 	@JoinColumn({ name: 'organization' })
@@ -33,9 +29,6 @@ export class Menu {
 export class MenuSection {
 	@PrimaryGeneratedColumn()
 	id: number;
-
-	@Column({ unique: true, default: uuid() })
-	uuid: string;
 
 	@ManyToOne(() => Organization, (org) => org.id, { cascade: true })
 	@JoinColumn({ name: 'organization' })

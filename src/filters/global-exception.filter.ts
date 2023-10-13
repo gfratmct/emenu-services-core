@@ -1,9 +1,9 @@
 import {
-  ArgumentsHost,
-  Catch,
-  ExceptionFilter,
-  HttpException,
-  HttpStatus,
+	ArgumentsHost,
+	Catch,
+	ExceptionFilter,
+	HttpException,
+	HttpStatus,
 } from '@nestjs/common';
 import { Response } from 'express';
 
@@ -31,7 +31,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       response.status(exception.getStatus()).redirect(exception.getResponse().toString());
     } else if (exception instanceof HttpException) {
       const error = (exception.getResponse() as any).message instanceof Array ? (exception.getResponse() as any).message[0] : exception.message;
-      response.status(exception.getStatus()).json({ ok: false, error: error, ...utilsInfo });
+			const result = { ok: false, error: error, ...utilsInfo };
+			console.log('\n[Exception]:', JSON.stringify(result));
+      response.status(exception.getStatus()).json(result);
     } else {
       response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ ok: false, result: 'Oops, something went wrong', exception: config.debug ? exception.stack : null, ...utilsInfo });
       console.log(exception.stack); // Just print the internal server error for debugging purposes

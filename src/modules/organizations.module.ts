@@ -2,10 +2,10 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { OrganizationsController } from 'src/controllers/organization.controller';
-import { OrganizationsService } from 'src/services/organizations.service';
 import { Organization } from 'src/entities/organization.entity';
-import { UsersService } from 'src/services/users.service';
 import { User } from 'src/entities/user.entity';
+import { OrganizationsService } from 'src/services/organizations.service';
+import { UsersService } from 'src/services/users.service';
 
 @Module({
   imports: [

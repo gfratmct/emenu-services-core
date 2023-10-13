@@ -1,6 +1,5 @@
 import { IsNotEmpty, MaxLength } from 'class-validator';
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { v4 as uuid } from 'uuid';
 
 import { ApiProperty } from '@nestjs/swagger';
 import { Organization } from './organization.entity';
@@ -13,9 +12,6 @@ export enum UserRole {
 export class User {
   @PrimaryGeneratedColumn()
   id: number;
-
-	@Column({ unique: true, default: uuid() }) // maybe doesn't work, to test
-	uuid: String;
 
 	@Column({ nullable: false, default: 'user' })
   role: UserRole;

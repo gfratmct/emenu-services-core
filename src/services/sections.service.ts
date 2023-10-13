@@ -1,17 +1,16 @@
 import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-	Scope,
+	ForbiddenException,
+	Inject,
+	Injectable,
+	NotFoundException,
+	Scope
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { MenuSection, MenuSectionDto } from 'src/entities/menu.entity';
-import { ProductsService } from './products.service';
-import { IRequest } from 'src/interfaces';
 import { REQUEST } from '@nestjs/core';
-import { Product } from 'src/entities/product.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { MenuSection, MenuSectionDto } from 'src/entities/menu.entity';
+import { IRequest } from 'src/interfaces';
+import { Repository } from 'typeorm';
+import { ProductsService } from './products.service';
 
 
 @Injectable({ scope: Scope.REQUEST })
@@ -78,6 +77,10 @@ export class SectionsService {
       throw new NotFoundException('Product not found');
     }
 
+		if (section.products.filter(i => i.id == productId).length > 0) {
+			throw new ForbiddenException("Product already inside the section")
+		}
+
     section.products = [...section.products, product];
     return this.menuSectionRepository.save(section);
   }
@@ -93,6 +96,10 @@ export class SectionsService {
     if (!product) {
       throw new NotFoundException('Product not found');
     }
+
+		if (section.products.filter(i => i.id == productId).length == 0) {
+			throw new ForbiddenException("Product not found in the section")
+		}
 
 		section.products = section.products.filter(p => p.id !== product.id)
     return this.menuSectionRepository.save(section);

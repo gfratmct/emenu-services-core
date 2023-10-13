@@ -1,12 +1,12 @@
-import { ApiController } from 'src/decorators/api.decorator';
 import { Body, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import { ApiController } from 'src/decorators/api.decorator';
 
-import { successResponse } from 'src/utils/responses';
-import { ProductsService } from 'src/services/products.service';
-import { Authenticated, Roles } from 'src/decorators/auth.decorator';
-import { UserRole } from 'src/entities/user.entity';
 import { ApiBearerAuth } from '@nestjs/swagger';
+import { Authenticated, Roles } from 'src/decorators/auth.decorator';
 import { ProductDto } from 'src/entities/product.entity';
+import { UserRole } from 'src/entities/user.entity';
+import { ProductsService } from 'src/services/products.service';
+import { successResponse } from 'src/utils/responses';
 
 @ApiController('products')
 export class ProductsController {

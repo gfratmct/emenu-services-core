@@ -1,10 +1,9 @@
-import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { v4 as uuid } from 'uuid';
+import { Column, Entity, JoinColumn, ManyToMany, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
+import { ApiProperty } from '@nestjs/swagger';
+import { IsNotEmpty, IsNumber, IsOptional, Max, MaxLength, Min } from 'class-validator';
 import { MenuSection } from './menu.entity';
 import { Organization } from './organization.entity';
-import { IsBoolean, IsNotEmpty, IsNumber, IsOptional, Max, MaxLength, Min } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
 
 export enum ProductType {
 	INGREDIENT = 0,
@@ -16,9 +15,6 @@ export enum ProductType {
 export class Product {
 	@PrimaryGeneratedColumn()
 	id: number;
-
-	@Column({ unique: true, default: uuid() })
-	uuid: string;
 
 	@ManyToOne(() => Organization, (org) => org.id, { cascade: true })
 	@JoinColumn({ name: 'organization' })

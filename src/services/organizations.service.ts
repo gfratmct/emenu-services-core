@@ -1,12 +1,11 @@
 import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
+	BadRequestException,
+	Injectable,
+	NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { CreateOrganizationDto, Organization, OrganizationStatus, UpdateOrganizationDto } from 'src/entities/organization.entity';
-import { CreateUserDto } from 'src/entities/user.entity';
+import { Repository } from 'typeorm';
 import { UsersService } from './users.service';
 
 
