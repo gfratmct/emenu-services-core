@@ -66,7 +66,6 @@ export class MenuDto {
 	informations: string;
 }
 
-
 export class MenuSectionDto {
 	@ApiProperty()
 	@IsNotEmpty()

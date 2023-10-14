@@ -4,6 +4,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsNumber, IsOptional, Max, MaxLength, Min } from 'class-validator';
 import { MenuSection } from './menu.entity';
 import { Organization } from './organization.entity';
+import { OrderItem } from './orders.entity';
 
 export enum ProductType {
 	INGREDIENT = 0,
@@ -61,6 +62,9 @@ export class Product {
 
 	@ManyToMany(type => MenuSection, section => section.products)
 	sections: MenuSection[];
+
+	@ManyToMany(type => OrderItem, o => o.products)
+	orderItems: OrderItem[];
 }
 
 export class ProductDto {
@@ -124,4 +128,5 @@ export class ProductDto {
 	type: ProductType.FULL;
 
 	sections: MenuSection[];
+	orderItems: OrderItem[];
 }

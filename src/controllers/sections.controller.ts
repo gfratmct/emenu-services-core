@@ -4,6 +4,7 @@ import { ApiController } from 'src/decorators/api.decorator';
 
 import { Authenticated, Roles } from 'src/decorators/auth.decorator';
 import { MenuSectionDto } from 'src/entities/menu.entity';
+import { ProductDto } from 'src/entities/product.entity';
 import { UserRole } from 'src/entities/user.entity';
 import { SectionsService } from 'src/services/sections.service';
 import { successResponse } from 'src/utils/responses';
@@ -63,9 +64,9 @@ export class SectionsController {
 	@Authenticated()
 	@Roles(UserRole.ADMIN)
 	@ApiBearerAuth()
-	@Post("/product/:menuSectionId/:productId")
-	async addProduct(@Param('menuSectionId') menuSectionId, @Param('productId') productId) {
-		const result = await this.sectionsService.addProduct(menuSectionId, productId);
+	@Post("/product/:menuSectionId")
+	async addProduct(@Param('menuSectionId') menuSectionId, @Body() body: ProductDto) {
+		const result = await this.sectionsService.addProduct(menuSectionId, body);
 		return successResponse(result);
 	}
 
