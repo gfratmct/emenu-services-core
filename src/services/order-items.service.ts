@@ -1,5 +1,4 @@
 import {
-	ForbiddenException,
 	Inject,
 	Injectable,
 	NotFoundException,
@@ -7,9 +6,9 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { InjectRepository } from '@nestjs/typeorm';
+import { OrderItem, OrderItemDto } from 'src/entities/orders.entity';
 import { IRequest } from 'src/interfaces';
 import { Repository } from 'typeorm';
-import { OrderItem, OrderItemDto } from 'src/entities/orders.entity';
 
 
 @Injectable({ scope: Scope.REQUEST })
@@ -27,7 +26,7 @@ export class OrderItemsService {
 			relations: {
 				organization: true,
 				products: true,
-				orders: true
+				order: true
 			}
 		});
 	}
@@ -41,14 +40,13 @@ export class OrderItemsService {
 			relations: {
 				organization: true,
 				products: true,
-				orders: true
+				order: true
 			}
 		})
 	}
 
-	async create(body: OrderItemDto): Promise<OrderItem> {
+	async create(body: OrderItemDto|any): Promise<OrderItem> {
 		// calculations
-		
 		return await this.orderItemRepository.save({
 			...body,
 			organization: this.request.user.organization,

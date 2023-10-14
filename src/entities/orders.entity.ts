@@ -1,9 +1,9 @@
-import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { ApiProperty } from "@nestjs/swagger";
+import { Type } from "class-transformer";
+import { IsDateString, IsNotEmpty, IsPhoneNumber, MaxLength } from "class-validator";
+import { Column, Entity, JoinColumn, ManyToMany, ManyToOne, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 import { Organization } from "./organization.entity";
 import { Product, ProductDto } from "./product.entity";
-import { Type } from "class-transformer";
-import { IsDate, IsDateString, IsNotEmpty, IsPhoneNumber, MaxLength, ValidateNested } from "class-validator";
-import { ApiProperty } from "@nestjs/swagger";
 
 @Entity()
 export class OrderMain {
@@ -14,6 +14,9 @@ export class OrderMain {
 	@JoinColumn({ name: 'organization' })
 	organization: Organization;
 
+	@OneToMany(() => OrderItem, (orderItem) => orderItem.order)
+  items: OrderItem[];
+
 	@Column()
 	date: Date;
 
@@ -22,9 +25,6 @@ export class OrderMain {
 
 	@Column({})
 	customerName: string;
-
-	@ManyToMany(type => OrderItem)
-	items: OrderItem[];
 
 	@Column({ nullable: false, default: 0.00 })
 	total: number; // sum of all items
@@ -39,11 +39,12 @@ export class OrderItem {
 	@JoinColumn({ name: 'organization' })
 	organization: Organization;
 
+	@ManyToOne(() => OrderMain, (o) => o.id, { cascade: true })
+	@JoinColumn({ name: 'order' })
+	order: OrderMain;
+
   @ManyToMany(type => Product)
 	products: Product[]
-
-	@ManyToMany(type => OrderMain, o => o.items)
-	orders: OrderMain[];
 
 	@Column({ nullable: true, default: null })
 	name: string;
@@ -67,13 +68,28 @@ export class OrderItem {
 	total: number; // ((amount - %discount) + (amount + %fee)) * quantity
 }
 
+export class OrderDto {
+	@IsDateString()
+	@IsNotEmpty()
+	@ApiProperty()
+	date: Date;
+
+	@IsPhoneNumber()
+	@IsNotEmpty()
+	@ApiProperty()
+	customerNumber: string;
+
+	@MaxLength(50)
+	@IsNotEmpty()
+	@ApiProperty()
+	customerName: string;
+}
+
 export class OrderItemDto {
 	@IsNotEmpty()
 	@ApiProperty()
 	@Type(type => ProductDto)
 	products: ProductDto[];
-
-	orders: OrderDto[];
 
 	@IsNotEmpty()
 	@ApiProperty()
@@ -98,27 +114,4 @@ export class OrderItemDto {
 	@IsNotEmpty()
 	@ApiProperty()
 	fee: number;
-}
-
-export class OrderDto {
-	@IsNotEmpty()
-	@ValidateNested({ each: true })
-	@Type(type => OrderItemDto)
-	@ApiProperty()
-	items: OrderItemDto[];
-	
-	@IsDateString()
-	@IsNotEmpty()
-	@ApiProperty()
-	date: Date;
-
-	@IsPhoneNumber()
-	@IsNotEmpty()
-	@ApiProperty()
-	customerNumber: string;
-
-	@MaxLength(50)
-	@IsNotEmpty()
-	@ApiProperty()
-	customerName: string;
 }
