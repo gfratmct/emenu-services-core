@@ -1,15 +1,15 @@
 import {
-	ForbiddenException,
 	Inject,
 	Injectable,
 	NotFoundException,
-	Scope
+	Scope,
+	ForbiddenException
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { InjectRepository } from '@nestjs/typeorm';
+import { OrderDto, OrderItemDto, OrderMain } from 'src/entities/order.entity';
 import { IRequest } from 'src/interfaces';
 import { Repository } from 'typeorm';
-import { OrderMain, OrderDto, OrderItemDto } from 'src/entities/order.entity';
 import { OrderItemsService } from './order-items.service';
 
 
@@ -29,7 +29,8 @@ export class OrdersService {
 			relations: {
 				organization: true,
 				items: true
-			}
+			},
+			
 		});
 	}
 

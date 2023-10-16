@@ -1,9 +1,9 @@
-import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { ApiProperty } from "@nestjs/swagger";
+import { Type } from "class-transformer";
+import { IsDateString, IsNotEmpty, IsPhoneNumber, MaxLength, ValidateNested } from "class-validator";
+import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 import { Organization } from "./organization.entity";
 import { Product, ProductDto } from "./product.entity";
-import { Type } from "class-transformer";
-import { IsDate, IsDateString, IsNotEmpty, IsPhoneNumber, MaxLength, ValidateNested } from "class-validator";
-import { ApiProperty } from "@nestjs/swagger";
 
 export enum OrderStatus {
 	PENDING = 0,
@@ -79,8 +79,6 @@ export class OrderItemDto {
 	@ApiProperty()
 	@Type(type => ProductDto)
 	products: ProductDto[];
-
-	orders: OrderDto[];
 
 	@IsNotEmpty()
 	@ApiProperty()

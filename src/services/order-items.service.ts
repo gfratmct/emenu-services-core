@@ -1,5 +1,4 @@
 import {
-	ForbiddenException,
 	Inject,
 	Injectable,
 	NotFoundException,
@@ -7,9 +6,9 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { InjectRepository } from '@nestjs/typeorm';
+import { OrderItem, OrderItemDto } from 'src/entities/order.entity';
 import { IRequest } from 'src/interfaces';
 import { Repository } from 'typeorm';
-import { OrderItem, OrderItemDto } from 'src/entities/order.entity';
 
 
 @Injectable({ scope: Scope.REQUEST })

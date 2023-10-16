@@ -5,13 +5,15 @@ import { ApiController } from 'src/decorators/api.decorator';
 import { Authenticated, Roles } from 'src/decorators/auth.decorator';
 import { OrderDto, OrderItemDto } from 'src/entities/order.entity';
 import { UserRole } from 'src/entities/user.entity';
+import { OrderItemsService } from 'src/services/order-items.service';
 import { OrdersService } from 'src/services/orders.service';
 import { successResponse } from 'src/utils/responses';
 
 @ApiController('orders')
 export class OrdersController {
   constructor(
-    private ordersService: OrdersService
+    private ordersService: OrdersService,
+		private orderItemsService: OrderItemsService
   ) {}
 
 	@Authenticated()
@@ -64,17 +66,8 @@ export class OrdersController {
 	@Roles(UserRole.ADMIN)
 	@ApiBearerAuth()
 	@Post("/order-item/:orderId")
-	async addProduct(@Param('orderId') orderId, @Body() body: OrderItemDto) {
-		const result = await this.ordersService.addOrderItem(orderId, body);
-		return successResponse(result);
-	}
-
-	@Authenticated()
-	@Roles(UserRole.ADMIN)
-	@ApiBearerAuth()
-	@Delete("/order-item/:orderId/:orderItemId")
-	async removeProduct(@Param('orderId') orderId, @Param('orderItemId') orderItemId) {
-		const result = await this.ordersService.removeOrderItem(orderId, orderItemId);
+	async createItem(@Param('orderId') orderId, @Body() body: OrderItemDto) {
+		const result = await this.orderItemsService.create({ ...body, order: orderId });
 		return successResponse(result);
 	}
 }
