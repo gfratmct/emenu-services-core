@@ -5,6 +5,11 @@ import { Type } from "class-transformer";
 import { IsDate, IsDateString, IsNotEmpty, IsPhoneNumber, MaxLength, ValidateNested } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
 
+export enum OrderStatus {
+	PENDING = 0,
+	COMPLETED = 1
+}
+
 @Entity()
 export class OrderMain {
 	@PrimaryGeneratedColumn()
@@ -23,7 +28,8 @@ export class OrderMain {
 	@Column({})
 	customerName: string;
 
-	@ManyToMany(type => OrderItem)
+	@ManyToMany(type => OrderItem, i => i.orders, { eager: true })
+	@JoinTable()
 	items: OrderItem[];
 
 	@Column({ nullable: false, default: 0.00 })
@@ -39,8 +45,9 @@ export class OrderItem {
 	@JoinColumn({ name: 'organization' })
 	organization: Organization;
 
-  @ManyToMany(type => Product)
-	products: Product[]
+  	@ManyToMany(type => Product, p => p.orderItems, { eager: true })
+	@JoinTable()
+	products: Product[];
 
 	@ManyToMany(type => OrderMain, o => o.items)
 	orders: OrderMain[];
@@ -64,7 +71,7 @@ export class OrderItem {
 	fee: number;
 
 	@Column({ nullable: false, default: 0.00 })
-	total: number; // ((amount - %discount) + (amount + %fee)) * quantity
+	total: number;
 }
 
 export class OrderItemDto {
@@ -89,7 +96,7 @@ export class OrderItemDto {
 
 	@IsNotEmpty()
 	@ApiProperty()
-	amount: number; // is the sum of all products[]
+	amount: number;
 
 	@IsNotEmpty()
 	@ApiProperty()
@@ -98,6 +105,8 @@ export class OrderItemDto {
 	@IsNotEmpty()
 	@ApiProperty()
 	fee: number;
+
+	total: number;
 }
 
 export class OrderDto {
@@ -121,4 +130,6 @@ export class OrderDto {
 	@IsNotEmpty()
 	@ApiProperty()
 	customerName: string;
+
+	total: number;
 }

@@ -9,7 +9,7 @@ import { REQUEST } from '@nestjs/core';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IRequest } from 'src/interfaces';
 import { Repository } from 'typeorm';
-import { OrderMain, OrderDto, OrderItemDto } from 'src/entities/orders.entity';
+import { OrderMain, OrderDto, OrderItemDto } from 'src/entities/order.entity';
 import { OrderItemsService } from './order-items.service';
 
 
@@ -48,14 +48,14 @@ export class OrdersService {
 
 	async create(body: OrderDto): Promise<OrderMain> {
 		return await this.orderRepository.save({
-			...body,
-			organization: this.request.user.organization
+			...this.calcOrderAmount(body),
+			organization: this.request.user.organization,
 		});
 	}
 
 	async update(id, body: OrderDto): Promise<any> {
 		if (await this.single(id) === null) throw new NotFoundException('Product not found');
-		return await this.orderRepository.update(id, body);
+		return await this.orderRepository.update(id, this.calcOrderAmount(body));
 	}
 
 	async delete(id): Promise<any> {
@@ -64,33 +64,40 @@ export class OrdersService {
 	}
 
 	async addOrderItem(orderId: number, body: OrderItemDto) {
-    const order = await this.single(orderId);
-    if (!order) {
-      throw new NotFoundException('Order not found');
-    }
+		const order = await this.single(orderId);
+
+		if (!order) {
+			throw new NotFoundException('Order not found');
+		}
 
 		const orderItem = await this.orderItemsService.create(body);
-    order.items = [...order.items, orderItem];
-    return this.orderRepository.save(order);
+		order.items = [...order.items, orderItem];
+		return this.orderRepository.save(this.calcOrderAmount(order));
   }
 
 	async removeOrderItem(orderId: number, orderItemId: number) {
-    const order = await this.single(orderId);
+    	const order = await this.single(orderId);
 		const item = await this.orderItemsService.single(orderItemId);
 
-    if (!order) {
-      throw new NotFoundException('Order not found');
-    }
+		if (!order) {
+			throw new NotFoundException('Order not found');
+		}
 
-    if (!item) {
-      throw new NotFoundException('Order Item not found');
-    }
+		if (!item) {
+			throw new NotFoundException('Order Item not found');
+		}
 
 		if (order.items.find(i => i.id == orderItemId) === undefined) {
 			throw new ForbiddenException("Order Item not found in the section")
 		}
 
 		order.items = order.items.filter(i => i.id !== item.id)
-    return this.orderRepository.save(order);
+    	return this.orderRepository.save(this.calcOrderAmount(order));
+	}
+
+	calcOrderAmount(item: OrderDto): OrderDto {
+		const items = item.items.map((item) => this.orderItemsService.calcOrderItem(item))
+		item.total = items.reduce((n, {total}) => n + total, 0)
+		return item;
 	}
 }

@@ -1,6 +1,6 @@
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { Menu, MenuSection } from "src/entities/menu.entity";
-import { OrderItem, OrderMain } from "src/entities/orders.entity";
+import { OrderItem, OrderMain } from "src/entities/order.entity";
 
 import { Organization } from "src/entities/organization.entity";
 import { Product } from "src/entities/product.entity";

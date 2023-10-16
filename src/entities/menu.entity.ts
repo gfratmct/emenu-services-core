@@ -34,7 +34,7 @@ export class MenuSection {
 	@JoinColumn({ name: 'organization' })
 	organization: Organization;
 
-	@ManyToOne(() => Menu, (p) => p.id)
+	@ManyToOne(() => Menu, p => p.id, { eager: true })
 	@JoinColumn({ name: 'menu' })
 	menu: Menu;
 
@@ -44,8 +44,8 @@ export class MenuSection {
 	@Column({})
 	description: string;
 
-  @ManyToMany(type => Product)
-  @JoinTable()
+  	@ManyToMany(type => Product, p => p.sections, { eager: true })
+  	@JoinTable()
 	products: Product[];
 }
 

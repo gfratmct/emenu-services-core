@@ -9,7 +9,7 @@ import { REQUEST } from '@nestjs/core';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IRequest } from 'src/interfaces';
 import { Repository } from 'typeorm';
-import { OrderItem, OrderItemDto } from 'src/entities/orders.entity';
+import { OrderItem, OrderItemDto } from 'src/entities/order.entity';
 
 
 @Injectable({ scope: Scope.REQUEST })
@@ -47,25 +47,34 @@ export class OrderItemsService {
 	}
 
 	async create(body: OrderItemDto): Promise<OrderItem> {
-		// calculations
-		
+		const data = this.calcOrderItem(body);
 		return await this.orderItemRepository.save({
-			...body,
+			...data,
 			organization: this.request.user.organization,
-			total: (body.amount - (body.amount * body.discount / 100) + (body.amount * body.discount / 100)) * body.quantity
 		});
 	}
 
 	async update(id, body: OrderItemDto): Promise<any> {
 		if (await this.single(id) === null) throw new NotFoundException('Product not found');
-		return await this.orderItemRepository.update(id, { 
-			...body, 
-			total: (body.amount - (body.amount * body.discount / 100) + (body.amount * body.discount / 100)) * body.quantity
-		});
+
+		const data = this.calcOrderItem(body);
+		return await this.orderItemRepository.update(id, data);
 	}
 
 	async delete(id): Promise<any> {
 		if (await this.single(id) === null) throw new NotFoundException('Product not found');
 		return await this.orderItemRepository.delete(id);
+	}
+
+	calcOrderItem(item: OrderItemDto): OrderItemDto {
+		let totalAmountProducts = item.products.reduce((n, {price}) => n + price, 0)
+		let amountOrderItem = item.quantity * totalAmountProducts;
+		let fee = amountOrderItem * item.fee / 100;
+		let discount = amountOrderItem * item.discount / 100;
+		
+		item.amount = amountOrderItem;
+		item.total = item.amount + fee - discount;
+
+		return item;
 	}
 }

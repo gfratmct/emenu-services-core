@@ -4,7 +4,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsNumber, IsOptional, Max, MaxLength, Min } from 'class-validator';
 import { MenuSection } from './menu.entity';
 import { Organization } from './organization.entity';
-import { OrderItem } from './orders.entity';
+import { OrderItem } from './order.entity';
 
 export enum ProductType {
 	INGREDIENT = 0,

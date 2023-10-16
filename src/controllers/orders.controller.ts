@@ -3,7 +3,7 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 import { ApiController } from 'src/decorators/api.decorator';
 
 import { Authenticated, Roles } from 'src/decorators/auth.decorator';
-import { OrderDto, OrderItemDto } from 'src/entities/orders.entity';
+import { OrderDto, OrderItemDto } from 'src/entities/order.entity';
 import { UserRole } from 'src/entities/user.entity';
 import { OrdersService } from 'src/services/orders.service';
 import { successResponse } from 'src/utils/responses';
