@@ -67,7 +67,16 @@ export class OrdersController {
 	@ApiBearerAuth()
 	@Post("/order-item/:orderId")
 	async createItem(@Param('orderId') orderId, @Body() body: OrderItemDto) {
-		const result = await this.orderItemsService.create({ ...body, order: orderId });
+		const result = await this.ordersService.addOrderItem(orderId, body)
+		return successResponse(result);
+	}
+
+	@Authenticated()
+	@Roles(UserRole.ADMIN)
+	@ApiBearerAuth()
+	@Delete("/order-item/:orderId/:itemId")
+	async removeItem(@Param('orderId') orderId, @Param('itemId') itemId) {
+		const result = await this.ordersService.removeOrderItem(orderId, itemId)
 		return successResponse(result);
 	}
 }

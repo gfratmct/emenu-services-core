@@ -45,7 +45,7 @@ export class OrderItem {
 	@JoinColumn({ name: 'organization' })
 	organization: Organization;
 
-  	@ManyToMany(type => Product, p => p.orderItems, { eager: true })
+  @ManyToMany(type => Product, p => p.orderItems, { eager: true })
 	@JoinTable()
 	products: Product[];
 

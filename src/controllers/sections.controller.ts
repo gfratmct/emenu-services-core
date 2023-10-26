@@ -29,7 +29,6 @@ export class SectionsController {
 	@ApiBearerAuth()
 	@Get("/:id")
 	async single(@Param('id') id) {
-		console.log(id)
 		const result = await this.sectionsService.single(id);
 		return successResponse(result);
 	}
