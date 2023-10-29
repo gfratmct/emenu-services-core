@@ -1,4 +1,4 @@
-import { Body, Get, Param, Post, UnauthorizedException } from '@nestjs/common';
+import { Body, Get, HttpCode, Param, Post, UnauthorizedException } from '@nestjs/common';
 import { ApiController } from 'src/decorators/api.decorator';
 
 import { LoginUserDto } from 'src/entities/user.entity';
@@ -12,6 +12,7 @@ export class AuthController {
   ) {}
 
   @Post('login')
+	@HttpCode(200)
   async login(@Body() body: LoginUserDto) {
     const result = await this.authService.validateUser(body.email, body.password);
     
@@ -24,18 +25,21 @@ export class AuthController {
   }
 
   @Post('/security/forgot')
+	@HttpCode(200)
   async forgotPassword(@Body() body) {
     const result = await this.authService.forgotPassword(body);
     return successResponse(result);
   }
 
   @Get(`/security/session/:id`)
+	@HttpCode(200)
   async checkSession(@Param('id') id) {
     const result = await this.authService.checkSession(id);
     return successResponse(result);
   }
 
   @Post('/recovery/password')
+	@HttpCode(200)
   async recoveryPassword(@Body() body) {
     const result = await this.authService.recoveryPassword(body);
     return successResponse(result);
