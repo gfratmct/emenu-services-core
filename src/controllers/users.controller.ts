@@ -23,7 +23,7 @@ export class UsersController {
   @Authenticated()
 	@ApiBearerAuth()
   @Roles(UserRole.ADMIN)
-  @Post('/create')
+  @Post('/')
   async create(@Body() body: CreateUserDto) {
     const result = await this.usersService.create(body);
     delete result.password;
@@ -34,7 +34,7 @@ export class UsersController {
   @Authenticated()
 	@ApiBearerAuth()
   @Roles(UserRole.ADMIN)
-  @Get('/list')
+  @Get('/')
   async list() {
     const result = await this.usersService.list();
     return successResponse(result);
@@ -43,7 +43,7 @@ export class UsersController {
   @Authenticated()
 	@ApiBearerAuth()
   @Roles(UserRole.ADMIN)
-  @Get('/single/:id')
+  @Get('/:id')
   async single(@Param('id') id) {
     const result = await this.usersService.single(id);
     return successResponse(result);
@@ -52,7 +52,7 @@ export class UsersController {
   @Authenticated()
 	@ApiBearerAuth()
   @Roles(UserRole.ADMIN)
-  @Patch('/single/:id')
+  @Patch('/:id')
   async update(@Param('id') id, @Body() body: UpdateUserDto) {
     const result = await this.usersService.update(id, body);
     return successResponse(result);
@@ -61,7 +61,7 @@ export class UsersController {
   @Authenticated()
 	@ApiBearerAuth()
   @Roles(UserRole.ADMIN)
-  @Delete('/single/:id')
+  @Delete('/:id')
   async delete(@Param('id') id) {
     const result = await this.usersService.delete(id);
     return successResponse(result);
