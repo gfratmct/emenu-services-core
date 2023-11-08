@@ -57,6 +57,12 @@ export class OrganizationsService {
 		return "Signed Up";
   }
 
+	/**
+	 * Return a single organization by id
+	 * 
+	 * @param id 
+	 * @returns 
+	 */
   async single(id: number): Promise<Organization> {
     const result = await this.organizationRepository.findOne({ where: { id }});
     if (result === null) throw new NotFoundException('User not found');

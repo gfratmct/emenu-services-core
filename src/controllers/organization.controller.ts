@@ -23,7 +23,14 @@ export class OrganizationsController {
 
   @Post('/create')
   async create(@Body() body: CreateOrganizationDto) {
-		const result = await this.organizationsService.create(body, body.user);
+		const user = {
+			firstName: body.userFirstName,
+			lastName: body.userLastName,
+			email: body.userEmail,
+			password: body.userPassword,
+		};
+
+		const result = await this.organizationsService.create(body, user);
     return successResponse(result);
   }
 

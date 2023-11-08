@@ -99,11 +99,25 @@ export class CreateOrganizationDto {
 	@ApiProperty()
   vatNumber: string;
 
-	@IsNotEmpty()
-	@ValidateNested()
-	@Type(() => SignUserDto)
+  @MaxLength(50)
+  @IsNotEmpty()
 	@ApiProperty()
-	user: SignUserDto;
+  userFirstName: string;
+  
+  @MaxLength(50)
+  @IsNotEmpty()
+	@ApiProperty()
+  userLastName: string;
+
+	@MaxLength(50)
+  @IsNotEmpty()
+	@ApiProperty()
+  userEmail: string;
+
+	@MaxLength(50)
+  @IsNotEmpty()
+	@ApiProperty()
+  userPassword: string;
 }
 
 
