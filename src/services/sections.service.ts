@@ -11,7 +11,6 @@ import { MenuSection, MenuSectionDto } from 'src/entities/menu.entity';
 import { IRequest } from 'src/interfaces';
 import { Repository } from 'typeorm';
 import { ProductsService } from './products.service';
-import { ProductDto } from 'src/entities/product.entity';
 
 
 @Injectable({ scope: Scope.REQUEST })
@@ -28,7 +27,7 @@ export class SectionsService {
 				organization: this.request.user.organization
 			},
 			relations: {
-				menu: true,
+				menus: true,
 				organization: true,
 				products: true
 			}
@@ -42,8 +41,8 @@ export class SectionsService {
 				organization: this.request.user.organization
 			},
 			relations: {
+				menus: true,
 				organization: true,
-				menu: true,
 				products: true
 			}
 		})
@@ -66,14 +65,18 @@ export class SectionsService {
 		return await this.menuSectionRepository.delete(id);
 	}
 
-	async addProduct(menuSectionId: number, body: ProductDto) {
+	async addProduct(menuSectionId: number, productId: number) {
     const section = await this.single(menuSectionId);
+		const product = await this.productService.single(productId);
 
     if (!section) {
       throw new NotFoundException('Section not found');
     }
 
-		const product = await this.productService.create(body)
+		if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
     section.products = [...section.products, product];
     return this.menuSectionRepository.save(section);
   }

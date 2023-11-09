@@ -28,6 +28,8 @@ async function bootstrap() {
   if (config.debug) {
     corsOpt.origin.push('http://localhost:3000');
   }
+
+	console.log("CORS Config", corsOpt)
   
   app.enableCors(corsOpt);
   rateLimit({
@@ -35,7 +37,7 @@ async function bootstrap() {
     max: 1,
     keyGenerator: (req) => req.ip + req.path + req.method,
   });
-  
+
   app.useGlobalPipes(new ValidationPipe());
   app.useGlobalFilters(new GlobalExceptionFilter());
 

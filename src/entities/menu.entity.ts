@@ -15,6 +15,10 @@ export class Menu {
 	@JoinColumn({ name: 'organization' })
 	organization: Organization;
 
+  @ManyToMany(type => MenuSection, m => m.menus)
+  @JoinTable()
+	sections: MenuSection[];
+
 	@Column({})
 	name: string;
 
@@ -34,9 +38,8 @@ export class MenuSection {
 	@JoinColumn({ name: 'organization' })
 	organization: Organization;
 
-	@ManyToOne(() => Menu, p => p.id, { eager: true })
-	@JoinColumn({ name: 'menu' })
-	menu: Menu;
+	@ManyToMany(type => Menu, m => m.sections)
+	menus: Menu[];
 
 	@Column({})
 	name: string;
@@ -44,8 +47,8 @@ export class MenuSection {
 	@Column({})
 	description: string;
 
-  	@ManyToMany(type => Product, p => p.sections, { eager: true })
-  	@JoinTable()
+  @ManyToMany(type => Product, p => p.sections, { eager: true })
+  @JoinTable()
 	products: Product[];
 }
 
@@ -67,10 +70,6 @@ export class MenuDto {
 }
 
 export class MenuSectionDto {
-	@ApiProperty()
-	@IsNotEmpty()
-	menu: MenuDto;
-
 	@MaxLength(50)
 	@IsNotEmpty()
 	@ApiProperty()

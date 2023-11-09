@@ -31,12 +31,10 @@ export class OrganizationsService {
    * @returns The user object
    */
   async create(organization: CreateOrganizationDto, user: any): Promise<any> {
-		let result = null;
-
     // validate duplicates
     const organizations = await this.organizationRepository
 			.createQueryBuilder()
-			.where("phone = :phone OR email = :email OR vatNumber = :vatNumber", { phone: organization.phone, email: organization.email, vatNumber: organization.vatNumber})
+			.where("phone = :phone OR email = :email OR vatNumber = :vatNumber", { phone: organization.phone, email: organization.email, vatNumber: organization.vatNumber })
 			.getMany();
 
     if (organizations.length > 0) throw new BadRequestException('Organization already registered');

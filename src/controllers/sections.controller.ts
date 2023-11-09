@@ -4,7 +4,6 @@ import { ApiController } from 'src/decorators/api.decorator';
 
 import { Authenticated, Roles } from 'src/decorators/auth.decorator';
 import { MenuSectionDto } from 'src/entities/menu.entity';
-import { ProductDto } from 'src/entities/product.entity';
 import { UserRole } from 'src/entities/user.entity';
 import { SectionsService } from 'src/services/sections.service';
 import { successResponse } from 'src/utils/responses';
@@ -18,7 +17,7 @@ export class SectionsController {
 	@Authenticated()
 	@Roles(UserRole.ADMIN)
 	@ApiBearerAuth()
-	@Get("/")
+	@Get("/:id")
 	async list() {
 		const result = await this.sectionsService.list();
 		return successResponse(result);
@@ -27,7 +26,7 @@ export class SectionsController {
 	@Authenticated()
 	@Roles(UserRole.ADMIN)
 	@ApiBearerAuth()
-	@Get("/:id")
+	@Get("/single/:id")
 	async single(@Param('id') id) {
 		const result = await this.sectionsService.single(id);
 		return successResponse(result);
@@ -36,7 +35,7 @@ export class SectionsController {
 	@Authenticated()
 	@Roles(UserRole.ADMIN)
 	@ApiBearerAuth()
-	@Post("/")
+	@Post("/:id")
 	async create(@Body() body: MenuSectionDto) {
 		const result = await this.sectionsService.create(body);
 		return successResponse(result);
@@ -45,7 +44,7 @@ export class SectionsController {
 	@Authenticated()
 	@Roles(UserRole.ADMIN)
 	@ApiBearerAuth()
-	@Patch("/:id")
+	@Patch("/single/:id")
 	async update(@Param('id') id, @Body() body: MenuSectionDto) {
 		const result = await this.sectionsService.update(id, body);
 		return successResponse(result);
@@ -54,7 +53,7 @@ export class SectionsController {
 	@Authenticated()
 	@Roles(UserRole.ADMIN)
 	@ApiBearerAuth()
-	@Delete("/:id")
+	@Delete("/single/:id")
 	async delete(@Param('id') id) {
 		const result = await this.sectionsService.delete(id);
 		return successResponse(result);
@@ -63,18 +62,18 @@ export class SectionsController {
 	@Authenticated()
 	@Roles(UserRole.ADMIN)
 	@ApiBearerAuth()
-	@Post("/product/:menuSectionId")
-	async addProduct(@Param('menuSectionId') menuSectionId, @Body() body: ProductDto) {
-		const result = await this.sectionsService.addProduct(menuSectionId, body);
+	@Post("/single/:id/products/:productId")
+	async addProduct(@Param('id') id, @Param('productId') productId) {
+		const result = await this.sectionsService.addProduct(id, productId);
 		return successResponse(result);
 	}
 
 	@Authenticated()
 	@Roles(UserRole.ADMIN)
 	@ApiBearerAuth()
-	@Delete("/product/:menuSectionId/:productId")
-	async removeProduct(@Param('menuSectionId') menuSectionId, @Param('productId') productId) {
-		const result = await this.sectionsService.removeProduct(menuSectionId, productId);
+	@Delete("/single/:id/products/:productId")
+	async removeProduct(@Param('id') id, @Param('productId') productId) {
+		const result = await this.sectionsService.removeProduct(id, productId);
 		return successResponse(result);
 	}
 }

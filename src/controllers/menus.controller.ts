@@ -3,7 +3,7 @@ import { ApiController } from 'src/decorators/api.decorator';
 
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { Authenticated, Roles } from 'src/decorators/auth.decorator';
-import { MenuDto } from 'src/entities/menu.entity';
+import { MenuDto, MenuSectionDto } from 'src/entities/menu.entity';
 import { UserRole } from 'src/entities/user.entity';
 import { MenusService } from 'src/services/menus.service';
 import { successResponse } from 'src/utils/responses';
@@ -37,7 +37,6 @@ export class MenusController {
 	@ApiBearerAuth()
 	@Post("/")
 	async create(@Body() body: MenuDto) {
-		console.log(body)
 		const result = await this.menuService.create(body);
 		return successResponse(result);
 	}
@@ -57,6 +56,24 @@ export class MenusController {
 	@Delete("/:id")
 	async delete(@Param('id') id) {
 		const result = await this.menuService.delete(id);
+		return successResponse(result);
+	}
+
+	@Authenticated()
+	@Roles(UserRole.ADMIN)
+	@ApiBearerAuth()
+	@Post("/:id/sections")
+	async addSection(@Param('id') id, @Body() body: MenuSectionDto) {
+		const result = await this.menuService.addSection(id, body);
+		return successResponse(result);
+	}
+
+	@Authenticated()
+	@Roles(UserRole.ADMIN)
+	@ApiBearerAuth()
+	@Delete("/:id/sections/:sectionId")
+	async removeProduct(@Param('id') id, @Param('sectionId') menuSectionId) {
+		const result = await this.menuService.removeSection(id, menuSectionId);
 		return successResponse(result);
 	}
 }
